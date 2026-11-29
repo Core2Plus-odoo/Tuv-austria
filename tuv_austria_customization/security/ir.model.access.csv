@@ -76,3 +76,7 @@ access_tuv_management_review_cert_manager,tuv.management.review.cert.manager,mod
 access_tuv_management_review_manager,tuv.management.review.manager,model_tuv_management_review,base.group_system,1,1,1,1
 access_tuv_application_annex_product_manager,tuv.application.annex.product.manager,model_tuv_application_annex_product,base.group_system,1,1,1,1
 access_tuv_sale_document_preview_user,tuv.sale.document.preview.user,model_tuv_sale_document_preview,base.group_user,1,1,1,1
+access_tuv_gst_user,tuv.gst.user,model_tuv_gst,base.group_user,1,0,0,0
+access_tuv_gst_manager,tuv.gst.manager,model_tuv_gst,sales_team.group_sale_manager,1,1,1,1
+access_tuv_edit_request_wizard_user,tuv.edit.request.wizard.user,model_tuv_edit_request_wizard,base.group_user,1,1,1,1
+access_tuv_contract_service_line_user,tuv.contract.service.line.user,model_tuv_contract_service_line,base.group_user,1,1,1,1

@@ -105,6 +105,48 @@ class SaleOrder(models.Model):
         for order in self:
             order.contract_standard_ids = order.certification_standard_ids
 
+    # GST: an order with a region gets its sales tax from the region's rate; an order
+    # without one keeps the amounts and labels typed in by hand.
+    @api.depends('gst_id', 'gst_id.rate', 'cost_initial_audit', 'cost_surveillance_1',
+                 'cost_surveillance_2')
+    def _compute_gst_amounts(self):
+        for order in self:
+            if not order.gst_id:
+                order.cost_tax_initial_audit = order.cost_tax_initial_audit
+                order.cost_tax_surveillance_1 = order.cost_tax_surveillance_1
+                order.cost_tax_surveillance_2 = order.cost_tax_surveillance_2
+                continue
+            rate = order.gst_id.rate / 100.0
+            currency = order.currency_id
+            order.cost_tax_initial_audit = currency.round(order.cost_initial_audit * rate)
+            order.cost_tax_surveillance_1 = currency.round(order.cost_surveillance_1 * rate)
+            order.cost_tax_surveillance_2 = currency.round(order.cost_surveillance_2 * rate)
+
+    @api.depends('gst_id', 'gst_id.name', 'gst_id.rate')
+    def _compute_gst_texts(self):
+        for order in self:
+            if not order.gst_id:
+                order.cost_tax_label = order.cost_tax_label
+                order.contract_tax_province = order.contract_tax_province
+                continue
+            rate = ('%.2f' % order.gst_id.rate).rstrip('0').rstrip('.')
+            order.cost_tax_label = 'Sales Tax (%s) @ %s%%' % (order.gst_id.name, rate)
+            order.contract_tax_province = '(%s) %s%%' % (order.gst_id.name, rate)
+
+    # The standards travel tab by tab: Application Form -> Review Form -> Proposal
+    # (-> Contract). A change in a tab is passed on to the next ones; each tab can
+    # still be changed by hand. An empty earlier tab leaves the next one as it is.
+    @api.depends('af_standard_ids')
+    def _compute_rf_standard_ids(self):
+        for order in self:
+            order.rf_standard_ids = order.af_standard_ids or order.rf_standard_ids
+
+    @api.depends('rf_standard_ids')
+    def _compute_certification_standard_ids(self):
+        for order in self:
+            order.certification_standard_ids = (
+                order.rf_standard_ids or order.certification_standard_ids)
+
     @api.depends('partner_id')
     def _compute_contract_address_1(self):
         for order in self:
@@ -154,9 +196,11 @@ class SaleOrder(models.Model):
         related='partner_id.vat', string='VAT Nr.', store=True, readonly=True)
     certificate_no = fields.Char(string='Certificate No')
     # the standard fields of the order pick from the Mandays standards (md_standard_1)
+    # filled from the Review Form's Standards, still editable on the proposal
     certification_standard_ids = fields.Many2many(
         'certification.standard', 'sale_order_certification_standard_rel', 'order_id', 'standard_id',
-        string='Certification Standard')
+        string='Certification Standard', compute='_compute_certification_standard_ids',
+        store=True, readonly=False)
     ea_code_ids = fields.Many2many('industry.ea.code', string='EA Code')
     scope_of_certification = fields.Char(string='Scope of Certification')
     issue_date = fields.Date(string='Issue Date')
@@ -201,6 +245,11 @@ class SaleOrder(models.Model):
         ('no', 'No'),
     ], string='Existence Of Other Certified Management System '
               '(Please Fill In Relevant Annex In Case Of Transfer Request)')
+    # "INFORMATION FOR THE CERTIFICATION" of the application form: the standards the
+    # client applies for (the Review Form has its own Standards field).
+    af_standard_ids = fields.Many2many(
+        'certification.standard', 'sale_order_af_standard_rel', 'order_id', 'standard_id',
+        string='Standard(s) Applied For')
     # The annex that belongs with this application. The application form asks for
     # one for every standard marked * on it; picking a record here prints its pages
     # underneath the application form.
@@ -224,14 +273,22 @@ class SaleOrder(models.Model):
 
     # Summary of Cost - fee and sales tax typed in by hand, nothing is taken from the order
     # lines; the Total group is fee + tax per audit, and each group's Total sums its three audits
-    cost_tax_label = fields.Char(string='Sales Tax Row Label')
+    # GST of the region (Sindh, ICT, Punjab, BL, AJK, KPK) - Sales > Configuration > GST.
+    # Shown on both the Proposal and the Contract tab; it fills the sales tax rows below
+    # (fee x rate) and the contract's tax label. Without one the tax is typed in by hand.
+    gst_id = fields.Many2one('tuv.gst', string='GST (Region)', tracking=True)
+    cost_tax_label = fields.Char(string='Sales Tax Row Label', compute='_compute_gst_texts',
+                                 store=True, readonly=False)
     cost_initial_audit = fields.Float(string='Initial Audit')
     cost_surveillance_1 = fields.Float(string='1st Surveillance Audit')
     cost_surveillance_2 = fields.Float(string='2nd Surveillance Audit')
     cost_total = fields.Float(string='Total', compute='_compute_cost_totals', store=True)
-    cost_tax_initial_audit = fields.Float(string='Initial Audit')
-    cost_tax_surveillance_1 = fields.Float(string='1st Surveillance Audit')
-    cost_tax_surveillance_2 = fields.Float(string='2nd Surveillance Audit')
+    cost_tax_initial_audit = fields.Float(string='Initial Audit', compute='_compute_gst_amounts',
+                                          store=True, readonly=False)
+    cost_tax_surveillance_1 = fields.Float(string='1st Surveillance Audit', compute='_compute_gst_amounts',
+                                           store=True, readonly=False)
+    cost_tax_surveillance_2 = fields.Float(string='2nd Surveillance Audit', compute='_compute_gst_amounts',
+                                           store=True, readonly=False)
     cost_tax_total = fields.Float(string='Total', compute='_compute_cost_totals', store=True)
     cost_grand_initial_audit = fields.Float(
         string='Initial Audit', compute='_compute_cost_totals', store=True)
@@ -269,15 +326,21 @@ class SaleOrder(models.Model):
     contract_date = fields.Date(string='Contract Date')
     contract_ref = fields.Char(string='Ref #')
 
-    # Table: Certification Services Offered / ACCREDITATION (2 rows)
-    contract_service_1_ids = fields.Many2many(
-        'certification.standard', 'sale_order_contract_service_1_rel', 'order_id', 'standard_id',
-        string='Service 1 - Standard(s)')
-    contract_accreditation_1 = fields.Char(string='Service 1 - Accreditation Body')
-    contract_service_2_ids = fields.Many2many(
-        'certification.standard', 'sale_order_contract_service_2_rel', 'order_id', 'standard_id',
-        string='Service 2 - Standard(s)')
-    contract_accreditation_2 = fields.Char(string='Service 2 - Accreditation Body')
+    # Table: Certification Services Offered / ACCREDITATION - as many rows as needed
+    contract_service_line_ids = fields.One2many(
+        'tuv.contract.service.line', 'order_id', string='Certification Services Offered', copy=True)
+    # the accreditation bodies of those rows, for the contract's clause on the marks
+    contract_accreditation_bodies = fields.Char(
+        string='Accreditation Bodies', compute='_compute_contract_accreditation_bodies')
+
+    @api.depends('contract_service_line_ids.accreditation')
+    def _compute_contract_accreditation_bodies(self):
+        for order in self:
+            bodies = []
+            for body in order.contract_service_line_ids.mapped('accreditation'):
+                if body and body.strip() not in bodies:
+                    bodies.append(body.strip())
+            order.contract_accreditation_bodies = ', '.join(bodies)
 
     # CHARGES table - 4 rows x 3 year columns, all typed in by hand
     # user's decision (16.11.2026): a standard per contract year, no longer the fee amounts
@@ -293,7 +356,8 @@ class SaleOrder(models.Model):
     contract_mandays_y1 = fields.Char(string='# of Man-days - 1st Year')
     contract_mandays_y2 = fields.Char(string='# of Man-days - 2nd Year')
     contract_mandays_y3 = fields.Char(string='# of Man-days - 3rd Year')
-    contract_tax_province = fields.Char(string='Sales Tax (Province)@')
+    contract_tax_province = fields.Char(string='Sales Tax (Province)@', compute='_compute_gst_texts',
+                                        store=True, readonly=False)
     # Sales Tax and Total Payable of each year: the proposal's Summary of Cost
     # (Sales Tax and Total of the initial audit, 1st and 2nd surveillance)
     contract_tax_y1 = fields.Char(string='Sales Tax - 1st Year', compute='_compute_contract_amounts',
@@ -504,7 +568,7 @@ class SaleOrder(models.Model):
                 product = self.env['product.product'].search([('name', '=', product_name)], limit=1)
                 fee, tax_amount = order._contract_fee_and_tax(year)
                 tax = self.env['project.project']._invoice_tax(
-                    fee, tax_amount, order.contract_tax_province)
+                    fee, tax_amount, order.contract_tax_province, order.gst_id)
             year, product_name = AUDIT_INVOICING.get(audit_type, AUDIT_INVOICING['certification'])
             if not product:
                 raise UserError(_('Cannot create the invoice: the service product "%s" is missing.', product_name))

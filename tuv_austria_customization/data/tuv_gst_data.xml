@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The GST regions with the rates of the company's provincial sales taxes.
+         Created once (noupdate): the rates are kept up to date by the users. -->
+    <data noupdate="1">
+        <record id="gst_sindh" model="tuv.gst">
+            <field name="name">Sindh</field>
+            <field name="sequence">1</field>
+            <field name="rate">13</field>
+        </record>
+        <record id="gst_ict" model="tuv.gst">
+            <field name="name">ICT</field>
+            <field name="sequence">2</field>
+            <field name="rate">16</field>
+        </record>
+        <record id="gst_punjab" model="tuv.gst">
+            <field name="name">Punjab</field>
+            <field name="sequence">3</field>
+            <field name="rate">16</field>
+        </record>
+        <record id="gst_balochistan" model="tuv.gst">
+            <field name="name">BL (Balochistan)</field>
+            <field name="sequence">4</field>
+            <field name="rate">15</field>
+        </record>
+        <record id="gst_ajk" model="tuv.gst">
+            <field name="name">AJK</field>
+            <field name="sequence">5</field>
+            <field name="rate">16</field>
+        </record>
+        <record id="gst_kpk" model="tuv.gst">
+            <field name="name">KPK</field>
+            <field name="sequence">6</field>
+            <field name="rate">15</field>
+        </record>
+    </data>
+    <!-- each region without a tax gets the provincial tax of its name ("13% S Sindh" ...)
+         for invoices; outside noupdate so it also runs on module updates -->
+    <function model="tuv.gst" name="_link_provincial_taxes"/>
+</odoo>

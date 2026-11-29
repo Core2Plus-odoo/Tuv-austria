@@ -25,11 +25,11 @@
             <xpath expr="//page[@name='mandays_calculation']//field[@name='md_remote_auditing']" position="after">
                 <field name="mdc_comments"/>
             </xpath>
-            <xpath expr="//page[@name='mandays_calculation']//field[@name='md_other_participants']" position="after">
+            <xpath expr="//page[@name='mandays_calculation']//field[@name='md_other_participant_ids']" position="after">
                 <field name="mdc_stage1_md"/>
                 <field name="mdc_stage2_md"/>
             </xpath>
-            <xpath expr="//page[@name='mandays_calculation']//field[@name='md_other_participants']/../.." position="after">
+            <xpath expr="//page[@name='mandays_calculation']//field[@name='md_other_participant_ids']/../.." position="after">
                 <group string="Planned Audit Team / Multi-site / Approval (ESYD IMS form)">
                     <group>
                         <field name="mdc_la_md"/>

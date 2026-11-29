@@ -198,10 +198,12 @@
                             <field name="contract_advance_amount"/>
                         </group>
                         <group string="Certification Services Offered">
-                            <field name="contract_service_1_ids" widget="many2many_tags"/>
-                            <field name="contract_accreditation_1"/>
-                            <field name="contract_service_2_ids" widget="many2many_tags"/>
-                            <field name="contract_accreditation_2"/>
+                            <field name="contract_service_line_ids" nolabel="1" colspan="2">
+                                <list>
+                                    <field name="standard_ids" widget="many2many_tags"/>
+                                    <field name="accreditation"/>
+                                </list>
+                            </field>
                         </group>
                         <group string="Charges">
                             <field name="contract_fee_y1_ids" widget="many2many_tags"/>

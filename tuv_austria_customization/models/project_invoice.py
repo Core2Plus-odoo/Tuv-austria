@@ -67,12 +67,16 @@ class ProjectProject(models.Model):
         # the fee of that year from the proposal's Summary of Cost
         fee, tax_amount = order._contract_fee_and_tax(year)
         mandays = order['contract_mandays_%s' % year] or ''
-        return product, fee, mandays, self._invoice_tax(fee, tax_amount, order.contract_tax_province), tax_amount
+        tax = self._invoice_tax(fee, tax_amount, order.contract_tax_province, order.gst_id)
+        return product, fee, mandays, tax, tax_amount
 
-    def _invoice_tax(self, fee, tax_amount, province_text):
-        """The Odoo sales tax matching the contract: rate from the amounts, province from the label."""
+    def _invoice_tax(self, fee, tax_amount, province_text, gst=None):
+        """The Odoo sales tax matching the contract: the GST region's tax when the order has
+        one, else rate from the amounts and province from the label."""
         if not tax_amount:
             return self.env['account.tax']
+        if gst and gst.tax_id:
+            return gst.tax_id
         rate = round(tax_amount * 100.0 / fee, 1) if fee else 0.0
         match = re.search(r'(\d+(?:\.\d+)?)\s*%', province_text or '')
         if not rate and match:

@@ -387,9 +387,14 @@
                             <col style="width: 16.60%;"/><col style="width: 17.00%;"/><col style="width: 16.60%;"/>
                             <col style="width: 16.80%;"/><col style="width: 16.60%;"/><col style="width: 16.40%;"/>
                         </colgroup>
+                        <!-- the standards applied for, one per box; the last box takes the rest -->
+                        <t t-set="af_names" t-value="(doc.af_standard_ids or doc.certification_standard_ids).mapped('name')"/>
                         <tr>
-                            <td class="af_c" style="line-height: 23.3px;"><span t-field="doc.certification_standard_ids"/>&#160;</td>
-                            <td class="af_c">&#160;</td><td class="af_c">&#160;</td><td class="af_c">&#160;</td><td class="af_c">&#160;</td><td class="af_c">&#160;</td>
+                            <td class="af_c" style="line-height: 23.3px;"><t t-out="af_names[0] if af_names else ''"/>&#160;</td>
+                            <t t-foreach="range(1, 5)" t-as="box">
+                                <td class="af_c"><t t-out="af_names[box] if len(af_names) &gt; box else ''"/>&#160;</td>
+                            </t>
+                            <td class="af_c"><t t-out="', '.join(af_names[5:])"/>&#160;</td>
                         </tr>
                     </table>
                     <table>

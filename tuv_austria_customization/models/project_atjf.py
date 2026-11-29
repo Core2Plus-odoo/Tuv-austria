@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 # the ATJF reads them instead of keeping a copy. Changing any of them after the
 # review sends the ATJF back to Draft: an approved form must match what is planned.
 ATJF_FIELDS = (
-    'auditor_id', 'md_co_auditor_id', 'md_trainee_id', 'md_other_participants',
+    'auditor_id', 'md_co_auditor_id', 'md_trainee_id', 'md_other_participant_ids',
     'ea_code_ids',
     'md_standard_1', 'md_standard_2', 'md_standard_3', 'md_standard_other',
     'md_audit_duration', 'md4_total_cert', 'md4_total_surv1', 'md4_total_surv2',

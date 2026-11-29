@@ -40,3 +40,6 @@ from . import ir_actions_report
 from . import application_annex
 from . import ir_ui_view
 from . import sale_document_preview
+from . import tuv_gst
+from . import sale_order_edit_lock
+from . import contract_service_line
