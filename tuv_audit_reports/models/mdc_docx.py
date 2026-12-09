@@ -408,7 +408,7 @@ class ProjectProject(models.Model):
             'ca': self.md_co_auditor_id.name or '',
             'te': self.aea_technical_expert_id.name or '',
             'tr': self.md_trainee_id.name or '',
-            'participants': self.md_other_participants or '',
+            'participants': ', '.join(self.md_other_participant_ids.mapped('name')),
         }
 
     def _mdc_annex1_plan(self):

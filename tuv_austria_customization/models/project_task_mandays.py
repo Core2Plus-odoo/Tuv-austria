@@ -133,14 +133,15 @@ class MandaysMixin(models.AbstractModel):
     # ==================================================================
     # AUDIT TEAM  (LA reuses the task's own auditor_id)
     # ==================================================================
+    # Like the LA: only auditors approved for at least one of the record's EA codes
+    # (no EA code picked -> nobody offered). Other participants: see the two models below,
+    # a many2many needs its own link table per model.
     md_co_auditor_id = fields.Many2one(
         'res.partner', string='CA (Co-Auditor)',
-        domain="[('contact_type', '=', 'auditor')]")
+        domain="[('contact_type', '=', 'auditor'), ('approved_ea_code_ids', 'in', ea_code_ids)]")
     md_trainee_id = fields.Many2one(
         'res.partner', string='TR (Trainee)',
-        domain="[('contact_type', '=', 'auditor')]")
-    md_other_participants = fields.Char(
-        string='Other participants (observers, interpreters, experts etc)')
+        domain="[('contact_type', '=', 'auditor'), ('approved_ea_code_ids', 'in', ea_code_ids)]")
 
     # ==================================================================
     # ANNEX I - Individual Management Systems, Manday Calculation
@@ -320,9 +321,17 @@ class MandaysMixin(models.AbstractModel):
         return self.partner_id
 
 
+PARTICIPANT_DOMAIN = "[('contact_type', '=', 'auditor'), ('approved_ea_code_ids', 'in', ea_code_ids)]"
+PARTICIPANT_LABEL = 'Other participants (observers, interpreters, experts etc)'
+
+
 class ProjectTask(models.Model):
     _name = 'project.task'
     _inherit = ['project.task', 'tuv.mandays.mixin']
+
+    md_other_participant_ids = fields.Many2many(
+        'res.partner', 'project_task_md_participant_rel', 'task_id', 'partner_id',
+        string=PARTICIPANT_LABEL, domain=PARTICIPANT_DOMAIN)
 
     @api.depends('sale_order_id')
     def _compute_md_sale_order_id(self):
@@ -340,6 +349,10 @@ class ProjectTask(models.Model):
 class ProjectProject(models.Model):
     _name = 'project.project'
     _inherit = ['project.project', 'tuv.mandays.mixin']
+
+    md_other_participant_ids = fields.Many2many(
+        'res.partner', 'project_project_md_participant_rel', 'project_id', 'partner_id',
+        string=PARTICIPANT_LABEL, domain=PARTICIPANT_DOMAIN)
 
     @api.depends('sale_line_id', 'reinvoiced_sale_order_id')
     def _compute_md_sale_order_id(self):

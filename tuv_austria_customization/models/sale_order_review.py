@@ -1,7 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .project_task_mandays import MD_STANDARD
 
 RF_YESNO = [('yes', 'Yes'), ('no', 'No')]
 RF_AUDIT_TYPE = [
@@ -17,7 +16,7 @@ RF_OUTCOME = [
 # order of the printed form. The planning team reads these; only sales fills them.
 REVIEW_FIELDS = (
     'rf_competent', 'rf_info_sufficient', 'rf_impartiality_risk', 'rf_specify',
-    'rf_audit_type', 'rf_scope', 'rf_iaf_code', 'rf_standards',
+    'rf_audit_type', 'rf_scope', 'rf_iaf_code', 'rf_standard_ids',
     'rf_certified_since', 'rf_iso_9001', 'rf_iso_14001', 'rf_iso_45001', 'rf_iso_22000',
     'rf_others', 'rf_others_text', 'rf_docs_reviewed', 'rf_reports_evaluated',
     'rf_ic_dates', 'rf_ic_report_reviewed', 'rf_ic_nc', 'rf_ic_nc_status',
@@ -101,7 +100,10 @@ class SaleOrder(models.Model):
     # CLIENT INFORMATION (client name is the order's customer)
     rf_scope = fields.Text(string='Review Scope')
     rf_iaf_code = fields.Char(string='Applicable IAF Code')
-    rf_standards = fields.Selection(MD_STANDARD, string='Standards')
+    # filled from the Application Form's Standard(s) Applied For, still editable here
+    rf_standard_ids = fields.Many2many(
+        'certification.standard', 'sale_order_rf_standard_rel', 'order_id', 'standard_id',
+        string='Standards', compute='_compute_rf_standard_ids', store=True, readonly=False)
 
     # CERTIFICATION HISTORY (for recertification only)
     rf_certified_since = fields.Date(string='This Client Is Certified Since')

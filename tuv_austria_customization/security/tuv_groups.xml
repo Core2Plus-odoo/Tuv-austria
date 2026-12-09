@@ -86,6 +86,20 @@
         <field name="sequence">54</field>
     </record>
 
+    <record id="privilege_tuv_proposal_edit_approver" model="res.groups.privilege">
+        <field name="name">TUV Austria - Proposal Edit Approval</field>
+        <field name="category_id" ref="module_category_tuv_austria"/>
+        <field name="sequence">56</field>
+    </record>
+
+    <!-- Gets an activity when sales asks to change a proposal already sent to the client,
+         and approves (or rejects) that change. -->
+    <record id="group_proposal_edit_approver" model="res.groups">
+        <field name="name">Proposal Edit Approver</field>
+        <field name="privilege_id" ref="privilege_tuv_proposal_edit_approver"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
     <!-- Read-only access to the certificate register, e.g. for a PNAC assessor -->
     <record id="group_register_viewer" model="res.groups">
         <field name="name">Certificate Register Viewer</field>

@@ -138,7 +138,7 @@
                         </tr>
                         <tr>
                             <td>APPLICABLE IAF CODE&#160; <span t-field="doc.rf_iaf_code"/></td>
-                            <td colspan="2">STANDARDS&#160; <span t-field="doc.rf_standards"/></td>
+                            <td colspan="2">STANDARDS&#160; <span t-out="', '.join(doc.rf_standard_ids.mapped('name'))"/></td>
                         </tr>
                         <tr>
                             <td class="rf_bar" colspan="3">CERTIFICATION HISTORY

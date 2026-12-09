@@ -81,7 +81,7 @@
                 </tr>
                 <tr>
                     <td class="md_lbl">Other Participants</td>
-                    <td class="md_val"><span t-field="doc.md_other_participants"/></td>
+                    <td class="md_val"><span t-out="', '.join(doc.md_other_participant_ids.mapped('name'))"/></td>
                 </tr>
             </table>
 

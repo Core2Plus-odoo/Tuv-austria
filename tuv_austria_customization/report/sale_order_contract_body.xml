@@ -247,13 +247,10 @@
                                 <th>Certification Services Offered</th>
                                 <th>ACCREDITATION</th>
                             </tr>
-                            <tr t-if="doc.contract_service_1_ids or doc.contract_accreditation_1">
-                                <td class="ct_val"><span t-field="doc.contract_service_1_ids"/></td>
-                                <td class="ct_val"><span t-out="doc.contract_accreditation_1"/></td>
-                            </tr>
-                            <tr t-if="doc.contract_service_2_ids or doc.contract_accreditation_2">
-                                <td class="ct_val"><span t-field="doc.contract_service_2_ids"/></td>
-                                <td class="ct_val"><span t-out="doc.contract_accreditation_2"/></td>
+                            <!-- one row per line of Certification Services Offered -->
+                            <tr t-foreach="doc.contract_service_line_ids" t-as="service">
+                                <td class="ct_val"><span t-out="', '.join(service.standard_ids.mapped('name'))"/></td>
+                                <td class="ct_val"><span t-out="service.accreditation"/></td>
                             </tr>
                         </table>
 
@@ -284,7 +281,8 @@
                             </tr>
                             <tr>
                                 <td class="ct_row_lbl">Sales Tax
-                                    <span class="ct_val" t-out="doc.contract_tax_province"/>@</td>
+                                    <t t-if="doc.gst_id"><span class="ct_val">(<t t-out="doc.gst_id.name"/>) @ <t t-out="'{:g}'.format(doc.gst_id.rate)"/>%</span></t>
+                                    <t t-else=""><span class="ct_val" t-out="doc.contract_tax_province"/>@</t></td>
                                 <td><span t-out="doc.contract_tax_y1"/></td>
                                 <td><span t-out="doc.contract_tax_y2"/></td>
                                 <td><span t-out="doc.contract_tax_y3"/></td>
@@ -441,7 +439,7 @@
                                         The Client understands that the Certification Logo/Marks and
                                         Accreditation Marks are the property of TUV Austria Bureau of Inspection
                                         &amp; Certification (Pvt.) Ltd. and the
-                                        <span class="ct_val" t-out="doc.contract_accreditation_1"/>
+                                        <span class="ct_val" t-out="doc.contract_accreditation_bodies"/>
                                         respectively.
                                     </li>
                                     <li>

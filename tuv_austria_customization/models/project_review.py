@@ -130,13 +130,11 @@ class ProjectProject(models.Model):
     rf_signature = fields.Binary(related='md_sale_order_id.rf_signature', readonly=True)
     rf_signature_filename = fields.Char(related='md_sale_order_id.rf_signature_filename', readonly=True)
     rf_specify = fields.Char(related='md_sale_order_id.rf_specify', readonly=True)
-    rf_standards = fields.Selection(related='md_sale_order_id.rf_standards', readonly=True)
+    rf_standard_ids = fields.Many2many(related='md_sale_order_id.rf_standard_ids', readonly=True)
 
     # ------------------------------------------------------------------
     # Contract of the order, read only
     # ------------------------------------------------------------------
-    contract_accreditation_1 = fields.Char(related='md_sale_order_id.contract_accreditation_1', readonly=True)
-    contract_accreditation_2 = fields.Char(related='md_sale_order_id.contract_accreditation_2', readonly=True)
     contract_address_1 = fields.Char(related='md_sale_order_id.contract_address_1', readonly=True)
     contract_address_2 = fields.Char(related='md_sale_order_id.contract_address_2', readonly=True)
     contract_advance_amount = fields.Char(related='md_sale_order_id.contract_advance_amount', readonly=True)
@@ -150,8 +148,8 @@ class ProjectProject(models.Model):
     contract_mandays_y3 = fields.Char(related='md_sale_order_id.contract_mandays_y3', readonly=True)
     contract_ref = fields.Char(related='md_sale_order_id.contract_ref', readonly=True)
     contract_representative = fields.Char(related='md_sale_order_id.contract_representative', readonly=True)
-    contract_service_1_ids = fields.Many2many(related='md_sale_order_id.contract_service_1_ids', readonly=True)
-    contract_service_2_ids = fields.Many2many(related='md_sale_order_id.contract_service_2_ids', readonly=True)
+    contract_service_line_ids = fields.One2many(related='md_sale_order_id.contract_service_line_ids',
+                                                readonly=True)
     contract_standard_ids = fields.Many2many(related='md_sale_order_id.contract_standard_ids', readonly=True)
     contract_tax_province = fields.Char(related='md_sale_order_id.contract_tax_province', readonly=True)
     contract_tax_y1 = fields.Char(related='md_sale_order_id.contract_tax_y1', readonly=True)

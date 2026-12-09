@@ -40,6 +40,21 @@
                      over it; it belongs on the order head, not inside one tab. -->
                 <field name="tuv_sequence" placeholder="e.g. TUV-001"/>
             </xpath>
+            <!-- Locked proposal: one short line saying where it stands -->
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning py-1 mb-0" role="alert"
+                    invisible="not proposal_locked or edit_request_state == 'requested'">
+                    <i class="fa fa-lock me-1"/>Proposal sent to the client - locked. Use <b>Request Edit</b> to change it.
+                </div>
+                <div class="alert alert-info py-1 mb-0" role="alert"
+                    invisible="edit_request_state != 'requested'">
+                    <i class="fa fa-hourglass-half me-1"/>Edit requested - waiting for the approver.
+                </div>
+                <div class="alert alert-success py-1 mb-0" role="alert"
+                    invisible="edit_request_state != 'approved' or not proposal_sent">
+                    <i class="fa fa-unlock me-1"/>Edit approved - make all the changes and save, then click <b>Lock Again</b>.
+                </div>
+            </xpath>
             <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="before">
                 <field name="document_type"/>
                 <field name="contract_completed" invisible="1"/>
@@ -87,6 +102,25 @@
                 <button name="action_send_contract_to_planning" type="object"
                     string="Send Contract to Planning" class="btn-primary" data-hotkey="c"
                     invisible="document_type not in ('contract_form', 'pnac_contract')"/>
+                <!-- A sent proposal is locked: changes need an approval -->
+                <button name="action_mark_proposal_sent" type="object"
+                    string="Mark Proposal as Sent"
+                    confirm="The proposal is marked as sent to the client: after this, any change to the order needs an approval. Continue?"
+                    invisible="document_type != 'proposal_form' or proposal_sent"/>
+                <button name="action_request_edit" type="object"
+                    string="Request Edit" class="btn-warning" icon="fa-lock"
+                    invisible="not proposal_locked or edit_request_state == 'requested'"/>
+                <button name="action_approve_edit" type="object"
+                    string="Approve Edit" class="btn-primary" icon="fa-unlock"
+                    groups="tuv_austria_customization.group_proposal_edit_approver"
+                    invisible="edit_request_state != 'requested'"/>
+                <button name="action_reject_edit" type="object"
+                    string="Reject Edit"
+                    groups="tuv_austria_customization.group_proposal_edit_approver"
+                    invisible="edit_request_state != 'requested'"/>
+                <button name="action_lock_again" type="object"
+                    string="Lock Again" class="btn-warning" icon="fa-lock"
+                    invisible="edit_request_state != 'approved' or not proposal_sent"/>
             </xpath>
             <field name="state" position="after">
                 <!-- One bar for the whole flow, every stage drawn -->
@@ -94,6 +128,9 @@
                 <field name="review_state" invisible="1"/>
                 <field name="review_locked" invisible="1"/>
                 <field name="document_stage" invisible="1"/>
+                <field name="proposal_locked" invisible="1"/>
+                <field name="proposal_sent" invisible="1"/>
+                <field name="edit_request_state" invisible="1"/>
             </field>
 
             <xpath expr="//header/button[@id='quotation_send_primary']" position="attributes">
@@ -152,7 +189,7 @@
             <group name="sale_header" position="after">
                 <group name="group_certification_details" string="Certification Details" invisible="1">
                     <group name="group_certification_details_left">
-                        <field name="certification_standard_ids" widget="many2many_tags"/>
+                        <field name="certification_standard_ids" string="Certification Standard(s)" widget="many2many_tags"/>
                         <field name="ea_code_ids" widget="many2many_tags"/>
                         <field name="scope_of_certification"/>
                         <field name="issue_date" options="{'numeric': true}"/>
@@ -188,6 +225,8 @@
                             <field name="consultant_email"/>
                         </group>
                         <group name="group_application_form_right">
+                            <field name="af_standard_ids" string="Certification Standard(s)" widget="many2many_tags"
+                                options="{'no_create': True}"/>
                             <field name="application_annex_id"
                                 options="{'no_quick_create': True}"
                                 placeholder="pick the annex for the standard applied for..."/>
@@ -220,7 +259,7 @@
                             <field name="rf_audit_type" widget="radio" options="{'horizontal': True}"/>
                             <field name="rf_scope"/>
                             <field name="rf_iaf_code"/>
-                            <field name="rf_standards"/>
+                            <field name="rf_standard_ids" string="Certification Standard(s)" widget="many2many_tags"/>
                         </group>
                         <group name="group_review_history"
                             string="Certification History (for recertification only)">
@@ -278,7 +317,7 @@
                             <field name="management_system_name"/>
                         </group>
                         <group name="group_proposal_form_right">
-                            <field name="certification_standard_ids" widget="many2many_tags"/>
+                            <field name="certification_standard_ids" string="Certification Standard(s)" widget="many2many_tags"/>
                         </group>
                     </group>
                     <group name="group_proposal_charges" string="Charges"
@@ -302,6 +341,8 @@
                             <field name="cost_total"/>
                         </group>
                         <group name="group_proposal_cost_tax" string="Sales Tax">
+                            <field name="gst_id" options="{'no_create': True}"
+                                placeholder="pick the region to apply its GST..."/>
                             <field name="cost_tax_label"/>
                             <field name="cost_tax_initial_audit"/>
                             <field name="cost_tax_surveillance_1"/>
@@ -339,7 +380,7 @@
                         invisible="document_stage &lt; 4">
                         <group name="group_contract_form_left">
                             <field name="ct_sequence_no"/>
-                            <field name="contract_standard_ids" widget="many2many_tags"/>
+                            <field name="contract_standard_ids" string="Certification Standard(s)" widget="many2many_tags"/>
                             <field name="contract_address_1"/>
                             <field name="contract_address_2"/>
                             <field name="contract_representative"/>
@@ -353,14 +394,14 @@
                     </group>
                     <group name="group_contract_services" string="Certification Services Offered"
                         invisible="document_stage &lt; 4">
-                        <group name="group_contract_services_1" string="Row 1">
-                            <field name="contract_service_1_ids" widget="many2many_tags"/>
-                            <field name="contract_accreditation_1"/>
-                        </group>
-                        <group name="group_contract_services_2" string="Row 2">
-                            <field name="contract_service_2_ids" widget="many2many_tags"/>
-                            <field name="contract_accreditation_2"/>
-                        </group>
+                        <field name="contract_service_line_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="standard_ids" widget="many2many_tags"
+                                    options="{'no_create': True}"/>
+                                <field name="accreditation"/>
+                            </list>
+                        </field>
                     </group>
                     <group name="group_contract_charges" string="Contract Charges"
                         invisible="document_stage &lt; 4">
@@ -383,6 +424,8 @@
                             <field name="contract_total_y3" string="Total Payable"/>
                         </group>
                         <group name="group_contract_charges_tax" string="Tax Row Label">
+                            <field name="gst_id" options="{'no_create': True}"
+                                placeholder="pick the region to apply its GST..."/>
                             <field name="contract_tax_province"/>
                         </group>
                     </group>
@@ -421,9 +464,36 @@
         <field name="name">tuv.sale.document.preview.form</field>
         <field name="model">tuv.sale.document.preview</field>
         <field name="arch" type="xml">
-            <form string="Preview Document" create="0" edit="0" delete="0">
+            <form string="Preview Document" create="0" delete="0">
                 <field name="pdf_name" invisible="1"/>
-                <field name="pdf" widget="pdf_viewer" filename="pdf_name" nolabel="1"
+                <field name="report_ids" invisible="1"/>
+                <!-- on a project: one button per MDC / ATJF form it has; the one shown is blue -->
+                <field name="project_id" invisible="1"/>
+                <field name="report_keys" invisible="1"/>
+                <field name="current_key" invisible="1"/>
+                <div class="mb-2 d-flex flex-wrap gap-2" invisible="not project_id">
+                    <button name="action_show_report" type="object" class="btn-primary"
+                        string="MDC / ATJF - Austrian &amp; FSSC 22000 (ESYD)"
+                        context="{'preview_report_name': 'tuv_audit_reports.mdc_esyd_fssc'}"
+                        invisible="current_key != 'tuv_audit_reports.mdc_esyd_fssc'"/>
+                    <button name="action_show_report" type="object" class="btn-secondary"
+                        string="MDC / ATJF - Austrian &amp; FSSC 22000 (ESYD)"
+                        context="{'preview_report_name': 'tuv_audit_reports.mdc_esyd_fssc'}"
+                        invisible="'tuv_audit_reports.mdc_esyd_fssc' not in (report_keys or '') or current_key == 'tuv_audit_reports.mdc_esyd_fssc'"/>
+                    <button name="action_show_report" type="object" class="btn-primary"
+                        string="MDC / ATJF - ESYD Integrated Management System &amp; ISO 50001"
+                        context="{'preview_report_name': 'tuv_audit_reports.mdc_esyd_ims'}"
+                        invisible="current_key != 'tuv_audit_reports.mdc_esyd_ims'"/>
+                    <button name="action_show_report" type="object" class="btn-secondary"
+                        string="MDC / ATJF - ESYD Integrated Management System &amp; ISO 50001"
+                        context="{'preview_report_name': 'tuv_audit_reports.mdc_esyd_ims'}"
+                        invisible="'tuv_audit_reports.mdc_esyd_ims' not in (report_keys or '') or current_key == 'tuv_audit_reports.mdc_esyd_ims'"/>
+                    <button name="action_show_report" type="object" class="btn-primary"
+                        string="MDC / ATJF - PNAC"
+                        context="{'preview_report_name': 'tuv_audit_reports.mdc_pnac'}"
+                        invisible="current_key != 'tuv_audit_reports.mdc_pnac'"/>
+                </div>
+                <field name="pdf" widget="pdf_viewer" filename="pdf_name" nolabel="1" readonly="1"
                     class="o_tuv_document_preview w-100"/>
                 <footer>
                     <button string="Close" special="cancel" class="btn-secondary" data-hotkey="x"/>
@@ -511,6 +581,29 @@
     </record>
     <record id="sale.action_orders" model="ir.actions.act_window">
         <field name="context">{}</field>
+    </record>
+
+    <!-- Popup of the Request Edit button on a locked (sent) proposal -->
+    <record id="view_tuv_edit_request_wizard_form" model="ir.ui.view">
+        <field name="name">tuv.edit.request.wizard.form</field>
+        <field name="model">tuv.edit.request.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Request Edit">
+                <div class="text-muted mb-2">
+                    The proposal was already sent to the client. Tell the approver what has to
+                    change and why; the order opens once it is approved.
+                </div>
+                <group>
+                    <field name="order_id"/>
+                    <field name="reason" placeholder="e.g. client asked for a lower price / to add ISO 14001..."/>
+                </group>
+                <footer>
+                    <button name="action_send_request" type="object" string="Send Request"
+                        class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
     </record>
 
 </odoo>

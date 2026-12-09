@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tuv_gst_list" model="ir.ui.view">
+        <field name="name">tuv.gst.list</field>
+        <field name="model">tuv.gst</field>
+        <field name="arch" type="xml">
+            <list string="GST" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="rate"/>
+                <field name="tax_id" options="{'no_create': True}"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tuv_gst_form" model="ir.ui.view">
+        <field name="name">tuv.gst.form</field>
+        <field name="model">tuv.gst</field>
+        <field name="arch" type="xml">
+            <form string="GST">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                        invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="rate"/>
+                        </group>
+                        <group>
+                            <field name="tax_id" options="{'no_create': True}"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tuv_gst_search" model="ir.ui.view">
+        <field name="name">tuv.gst.search</field>
+        <field name="model">tuv.gst</field>
+        <field name="arch" type="xml">
+            <search string="GST">
+                <field name="name"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tuv_gst" model="ir.actions.act_window">
+        <field name="name">GST</field>
+        <field name="res_model">tuv.gst</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the GST of a region</p>
+            <p>The GST rate of each region (Sindh, ICT, Punjab, BL, AJK, KPK). Pick the region
+               on the sales order (Proposal or Contract tab) to apply its GST.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_tuv_gst"
+        action="action_tuv_gst"
+        name="GST"
+        parent="sale.menu_sale_config"
+        sequence="21"/>
+
+</odoo>

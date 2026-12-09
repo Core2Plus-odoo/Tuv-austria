@@ -78,7 +78,9 @@
                         <group>
                             <field name="md_trainee_id"
                                 context="{'show_auditor_availability': True, 'availability_exclude_task': id}"/>
-                            <field name="md_other_participants"/>
+                            <field name="md_other_participant_ids" widget="many2many_tags"
+                                options="{'no_create': True}"
+                                context="{'show_auditor_availability': True, 'availability_exclude_task': id}"/>
                         </group>
                     </group>
 
@@ -319,7 +321,9 @@
                         <group>
                             <field name="md_trainee_id"
                                 context="{'show_auditor_availability': True, 'availability_exclude_task': id}"/>
-                            <field name="md_other_participants"/>
+                            <field name="md_other_participant_ids" widget="many2many_tags"
+                                options="{'no_create': True}"
+                                context="{'show_auditor_availability': True, 'availability_exclude_task': id}"/>
                         </group>
                     </group>
 
@@ -571,6 +575,20 @@
                         </list>
                     </field>
                 </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Preview Document at the end of the Mandays Calculation & ATJF tab: the MDC / ATJF
+         Word forms of the gear menu's Print (PNAC, or the two ESYD ones), in a popup. -->
+    <record id="edit_project_mandays_preview_document" model="ir.ui.view">
+        <field name="name">project.project.form.mandays.preview.document</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="edit_project_atjf_tuv_austria_customization"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='mandays_calculation']" position="inside">
+                <button name="action_preview_document" type="object" string="Preview Document"
+                    icon="fa-eye" class="btn-secondary mt-3"/>
             </xpath>
         </field>
     </record>

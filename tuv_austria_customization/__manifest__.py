@@ -17,7 +17,7 @@ Centralized module for client-specific customizations across:
     'website': "https://www.core2plus.com",
 
     'category': 'Customizations',
-    'version': '1.16',
+    'version': '1.19',
 
     'depends': ['base', 'account', 'product', 'sale', 'sale_project', 'contacts', 'project', 'stock', 'hr'],
 
@@ -33,6 +33,9 @@ Centralized module for client-specific customizations across:
         'views/res_partner_views.xml',
         'views/product_template_views.xml',
         'views/application_annex_views.xml',
+        'data/application_annex_data.xml',
+        'views/tuv_gst_views.xml',
+        'data/tuv_gst_data.xml',
         'views/sale_order_views.xml',
         'views/account_move_views.xml',
         'views/project_views.xml',

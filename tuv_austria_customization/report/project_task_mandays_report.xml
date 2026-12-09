@@ -191,7 +191,7 @@
                         Other participants (observers, interpreters, experts etc)
                     </td>
                     <td class="md_val" colspan="4">
-                        <span t-field="doc.md_other_participants"/>
+                        <span t-out="', '.join(doc.md_other_participant_ids.mapped('name'))"/>
                     </td>
                 </tr>
             </table>
