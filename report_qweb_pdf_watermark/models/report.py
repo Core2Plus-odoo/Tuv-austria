@@ -178,6 +178,10 @@ class Report(models.Model):
         docids = self.env.context.get("res_ids", False)
         report_sudo = self._get_report(report_ref)
         watermark = None
+        if self.env.context.get("tuv_without_letterhead"):
+            # local addition (TUV Austria): printed on pre-printed letterhead paper, so
+            # the digital letterhead is left out (the page keeps its letterhead margins)
+            return result
         if self.pdf_watermark or report_sudo.pdf_watermark:
             watermark = b64decode(self.pdf_watermark or report_sudo.pdf_watermark)
         elif self.env.company.pdf_watermark and (

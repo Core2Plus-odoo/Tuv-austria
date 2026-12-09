@@ -17,3 +17,4 @@ from . import acc_aqg_checklists
 from . import audit_execution_ack
 from . import mdc_docx
 from . import document_preview
+from . import certification_workflow

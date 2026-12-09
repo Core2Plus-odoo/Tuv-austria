@@ -540,6 +540,17 @@ class SaleOrder(models.Model):
             'context': {'dialog_size': 'extra-large'},
         }
 
+    def action_print_contract(self):
+        """Print / download the contract (MoM 04.12, R1): With Letterhead puts the digital
+        letterhead behind it, Without Letterhead leaves it out for pre-printed paper."""
+        self.ensure_one()
+        document = 'contract_pnac' if self.document_type == 'pnac_contract' else 'contract_tac_tah'
+        report = self.env.ref('tuv_austria_customization.action_report_sale_order_%s' % document)
+        without = bool(self.env.context.get('without_letterhead'))
+        action = report.with_context(discard_logo_check=True).report_action(self)
+        action['context'] = dict(action.get('context') or {}, tuv_without_letterhead=without)
+        return action
+
     def _add_contract_invoice_line(self):
         """Give an order with nothing to invoice the line of its contract fee.
 

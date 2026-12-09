@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Audit Pack tab (MoM 04.12, R2/R3), after Audit Execution: the auditor lists the
+         documents of this audit's pack, attaches each one and ticks it, then submits. -->
+    <record id="edit_project_audit_pack_tab" model="ir.ui.view">
+        <field name="name">project.project.form.audit.pack.tab</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="tuv_audit_reports.edit_project_audit_execution_ack_tab"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='audit_execution_ack']" position="after">
+                <page name="audit_pack" string="Audit Pack">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <button name="action_submit_audit_pack" type="object" string="Submit Audit Pack"
+                                class="btn-primary" icon="fa-upload" invisible="audit_pack_state != 'pending'"
+                                confirm="Submit the audit pack? Scheme / Operations will be notified."/>
+                            <button name="action_reopen_audit_pack" type="object" string="Reopen"
+                                class="btn-secondary" invisible="audit_pack_state != 'submitted'"/>
+                        </div>
+                        <field name="audit_pack_state" widget="statusbar"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not audit_pack_overdue">
+                        The audit pack is past its deadline and not submitted yet.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="audit_pack_deadline" readonly="audit_pack_state == 'submitted'"/>
+                            <field name="audit_pack_overdue" invisible="1"/>
+                        </group>
+                        <group invisible="audit_pack_state != 'submitted'">
+                            <field name="audit_pack_submitted_by"/>
+                            <field name="audit_pack_submitted_on"/>
+                        </group>
+                    </group>
+                    <div class="text-muted mb-2">
+                        Add one line for each document of this audit's pack (e.g. Audit Plan, Attendance Sheet,
+                        Audit Checklist), attach the file and tick "Attached" to confirm it.
+                    </div>
+                    <field name="audit_pack_line_ids" readonly="audit_pack_state == 'submitted'">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="file" filename="file_name" widget="binary"/>
+                            <field name="file_name" column_invisible="1"/>
+                            <field name="confirmed" widget="boolean_toggle"/>
+                            <field name="notes" optional="show"/>
+                            <field name="uploaded_by" optional="show"/>
+                            <field name="uploaded_on" optional="hide"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="audit_pack_notes" placeholder="Remarks for Scheme / Operations..."/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Technical Review tab (MoM 04.12, R4), after Audit Report: dated steps with remarks
+         and attachments; approval and final check before the certificate decision. -->
+    <record id="edit_project_technical_review_status_tab" model="ir.ui.view">
+        <field name="name">project.project.form.technical.review.status.tab</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="tuv_audit_reports.edit_project_final_report_tab"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='audit_report']" position="after">
+                <page name="technical_review_status" string="Technical Review">
+                    <div class="mb-3">
+                        <field name="tr_status" widget="statusbar"
+                            statusbar_visible="not_started,initial_review,finding_close,review_completed,review_approved,final_check,certificate_issued"/>
+                    </div>
+
+                    <separator string="1. Initial Review"/>
+                    <group>
+                        <group>
+                            <field name="tr_initial_date" string="Date" readonly="tr_review_approved_on"/>
+                        </group>
+                        <group>
+                            <field name="tr_initial_attachment_ids" widget="many2many_binary" string="Attachments"
+                                readonly="tr_review_approved_on"/>
+                        </group>
+                    </group>
+                    <field name="tr_initial_note" placeholder="Remarks..." readonly="tr_review_approved_on"/>
+
+                    <separator string="2. Finding Close"/>
+                    <group>
+                        <group>
+                            <field name="tr_finding_close_date" string="Date" readonly="tr_review_approved_on"/>
+                        </group>
+                        <group>
+                            <field name="tr_finding_close_attachment_ids" widget="many2many_binary" string="Attachments"
+                                readonly="tr_review_approved_on"/>
+                        </group>
+                    </group>
+                    <field name="tr_finding_close_note" placeholder="Which NCs / findings were closed..."
+                        readonly="tr_review_approved_on"/>
+
+                    <separator string="3. Review Completed"/>
+                    <group>
+                        <group>
+                            <field name="tr_review_completed_date" string="Date" readonly="tr_review_approved_on"/>
+                            <field name="tr_review_approved_by" string="Approved By" invisible="not tr_review_approved_on"/>
+                            <field name="tr_review_approved_on" string="Approved On" invisible="not tr_review_approved_on"/>
+                        </group>
+                        <group>
+                            <field name="tr_review_completed_attachment_ids" widget="many2many_binary" string="Attachments"
+                                readonly="tr_review_approved_on"/>
+                        </group>
+                    </group>
+                    <field name="tr_review_completed_note" placeholder="Remarks..." readonly="tr_review_approved_on"/>
+                    <div class="mt-2 mb-2">
+                        <button name="action_tr_approve_review" type="object" string="Approve Review"
+                            class="btn-primary" icon="fa-check"
+                            invisible="not tr_review_completed_date or tr_review_approved_on"/>
+                    </div>
+
+                    <separator string="4. Final Check (Completeness &amp; Payment)"/>
+                    <div class="text-muted mb-2" invisible="tr_review_approved_on">
+                        Available once the review is approved.
+                    </div>
+                    <group invisible="not tr_review_approved_on">
+                        <group>
+                            <field name="tr_check_complete" readonly="tr_final_check_on"/>
+                            <field name="tr_check_payment" readonly="tr_final_check_on"/>
+                            <field name="payment_status" string="Payment Status (System)" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="tr_final_check_by" invisible="not tr_final_check_on"/>
+                            <field name="tr_final_check_on" invisible="not tr_final_check_on"/>
+                        </group>
+                    </group>
+                    <field name="tr_final_check_note" placeholder="Remarks..." invisible="not tr_review_approved_on"
+                        readonly="tr_final_check_on"/>
+                    <div class="mt-2 mb-2">
+                        <button name="action_tr_final_check" type="object" string="Confirm Final Check"
+                            class="btn-primary" icon="fa-check-circle"
+                            invisible="not tr_review_approved_on or tr_final_check_on"/>
+                        <button name="action_tr_reset_approval" type="object" string="Reset Approval"
+                            class="btn-secondary ms-2"
+                            invisible="not tr_review_approved_on or tr_certificate_decision_date"
+                            confirm="Reset the review approval and the final check?"/>
+                    </div>
+
+                    <separator string="5. Certificate Decision"/>
+                    <div class="text-muted mb-2" invisible="tr_final_check_on">
+                        Available once the final check is done. Entering the date sets the status to Certificate Issued.
+                    </div>
+                    <group invisible="not tr_final_check_on">
+                        <group>
+                            <field name="tr_certificate_decision_date" string="Certificate Decision Date"/>
+                        </group>
+                        <group>
+                            <field name="tr_certificate_decision_attachment_ids" widget="many2many_binary"
+                                string="Attachments"/>
+                        </group>
+                    </group>
+                    <field name="tr_certificate_decision_note" placeholder="Remarks..." invisible="not tr_final_check_on"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Certificate Status tab (MoM 04.12, R5), after Certificate Dispatched: the certificate
+         received from the International Office, preview / print, issued and dispatch. -->
+    <record id="edit_project_certificate_status_tab" model="ir.ui.view">
+        <field name="name">project.project.form.certificate.status.tab</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="tuv_audit_reports.edit_project_certificate_dispatch_tab"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='certificate_dispatch']" position="after">
+                <page name="certificate_status" string="Certificate Status">
+                    <group>
+                        <group string="Status">
+                            <field name="cs_issue_status" widget="badge"
+                                decoration-success="cs_issue_status == 'issued'"
+                                decoration-warning="cs_issue_status == 'pending'"/>
+                            <field name="tr_certificate_decision_date" string="Certificate Decision Date" readonly="1"/>
+                            <field name="cs_print_status" widget="badge" readonly="1"
+                                decoration-success="cs_print_status == 'printed'"
+                                decoration-muted="cs_print_status == 'not_printed'"/>
+                            <field name="cs_printed_by" invisible="cs_print_status != 'printed'"/>
+                            <field name="cs_printed_on" invisible="cs_print_status != 'printed'"/>
+                        </group>
+                        <group string="Certificate From International Office">
+                            <field name="cs_received_date"/>
+                            <label for="cs_file_1"/>
+                            <div class="o_row">
+                                <field name="cs_file_1" filename="cs_file_1_name"/>
+                                <field name="cs_file_1_name" invisible="1"/>
+                                <button name="action_cs_preview" type="object" string="Preview" icon="fa-eye"
+                                    class="btn-link" context="{'cs_field': 'cs_file_1'}" invisible="not cs_file_1"/>
+                                <button name="action_cs_print" type="object" string="Print" icon="fa-print"
+                                    class="btn-link" context="{'cs_field': 'cs_file_1'}" invisible="not cs_file_1"/>
+                            </div>
+                            <label for="cs_file_2"/>
+                            <div class="o_row">
+                                <field name="cs_file_2" filename="cs_file_2_name"/>
+                                <field name="cs_file_2_name" invisible="1"/>
+                                <button name="action_cs_preview" type="object" string="Preview" icon="fa-eye"
+                                    class="btn-link" context="{'cs_field': 'cs_file_2'}" invisible="not cs_file_2"/>
+                                <button name="action_cs_print" type="object" string="Print" icon="fa-print"
+                                    class="btn-link" context="{'cs_field': 'cs_file_2'}" invisible="not cs_file_2"/>
+                            </div>
+                        </group>
+                    </group>
+                    <group string="Dispatch Details">
+                        <group>
+                            <field name="cs_dispatch_method" widget="radio" options="{'horizontal': true}"/>
+                            <field name="cs_dispatch_date"/>
+                            <field name="cs_recipient"/>
+                        </group>
+                        <group>
+                            <field name="cs_courier_company" invisible="cs_dispatch_method != 'courier'"/>
+                            <field name="cs_tracking_number" invisible="cs_dispatch_method != 'courier'"/>
+                            <field name="cs_email_account" invisible="cs_dispatch_method != 'email'"/>
+                            <field name="cs_email_to" widget="email" invisible="cs_dispatch_method != 'email'"/>
+                            <field name="cs_dispatch_note"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
