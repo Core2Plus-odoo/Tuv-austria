@@ -12,6 +12,8 @@ Minutes of Meeting 04.12 (R2 - R5), with the client's comments on them:
 * Certificate Status: the certificate received from the International Office (two
   formats), its preview, its print status, issued (from the decision date) and dispatch.
 """
+from datetime import timedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -89,8 +91,10 @@ class ProjectProject(models.Model):
     audit_pack_line_ids = fields.One2many('tuv.audit.pack.line', 'project_id', string='Audit Pack')
     audit_pack_deadline = fields.Date(
         string='Audit Pack Deadline', tracking=True,
-        help='The auditor has to submit the audit pack by this date. If it is not submitted '
-             'by then, a pending reminder goes out every day.')
+        compute='_compute_audit_pack_deadline', store=True, readonly=False,
+        help='Audit date St.1 (Mandays Calculation / ATJF tab) + 5 days; it can still be '
+             'changed by hand. The auditor has to submit the audit pack by this date. If it '
+             'is not submitted by then, a pending reminder goes out every day.')
     audit_pack_state = fields.Selection([
         ('pending', 'Pending'),
         ('submitted', 'Submitted'),
@@ -177,6 +181,14 @@ class ProjectProject(models.Model):
     # ------------------------------------------------------------------
     # Audit Pack
     # ------------------------------------------------------------------
+    @api.depends('md_audit_date_st1')
+    def _compute_audit_pack_deadline(self):
+        for project in self:
+            if project.md_audit_date_st1:
+                project.audit_pack_deadline = project.md_audit_date_st1 + timedelta(days=5)
+            else:
+                project.audit_pack_deadline = project.audit_pack_deadline
+
     @api.depends('audit_pack_state', 'audit_pack_deadline')
     def _compute_audit_pack_overdue(self):
         today = fields.Date.context_today(self)
@@ -246,8 +258,7 @@ class ProjectProject(models.Model):
         self.ensure_one()
         user = self.env.user
         if not (user.has_group('tuv_audit_reports.group_scheme_operations')
-                or user.has_group('tuv_austria_customization.group_planning_team')
-                or user.has_group('base.group_system')):
+                or user.has_group('tuv_austria_customization.group_planning_team')):
             raise UserError(_('Only Scheme / Operations or the Planning Team can reopen the audit pack.'))
         self.sudo().write({'audit_pack_state': 'pending'})
         self.sudo().message_post(body=_('Audit pack reopened by %s.', user.name))
@@ -329,10 +340,9 @@ class ProjectProject(models.Model):
         """The responsible user approves the completed review: only then it moves on."""
         self.ensure_one()
         user = self.env.user
-        if not (user.has_group('tuv_austria_customization.group_technical_reviewer')
-                or user.has_group('tuv_audit_reports.group_scheme_operations')
-                or user.has_group('base.group_system')):
-            raise UserError(_('Only a Technical Reviewer or Scheme / Operations can approve the review.'))
+        if not (user.has_group('tuv_austria_customization.group_planning_team')
+                or user.has_group('tuv_audit_reports.group_scheme_operations')):
+            raise UserError(_('Only the Planning Team or Scheme / Operations can approve the review.'))
         if not self.tr_review_completed_date:
             raise UserError(_('Enter the Review Completed date first.'))
         if self.tr_review_approved_on:
@@ -356,7 +366,7 @@ class ProjectProject(models.Model):
         """Last check before the certificate decision: everything complete and paid."""
         self.ensure_one()
         user = self.env.user
-        if not (user.has_group('tuv_audit_reports.group_final_check') or user.has_group('base.group_system')):
+        if not user.has_group('tuv_audit_reports.group_final_check'):
             raise UserError(_('Only a user with the Final Check right can confirm this.'))
         if not self.tr_review_approved_on:
             raise UserError(_('The review has to be approved first.'))
@@ -376,7 +386,7 @@ class ProjectProject(models.Model):
         """Undo the approval and final check, e.g. when something has to be corrected."""
         self.ensure_one()
         user = self.env.user
-        if not (user.has_group('tuv_audit_reports.group_scheme_operations') or user.has_group('base.group_system')):
+        if not user.has_group('tuv_audit_reports.group_scheme_operations'):
             raise UserError(_('Only Scheme / Operations can reset the approval.'))
         if self.tr_certificate_decision_date:
             raise UserError(_('Remove the Certificate Decision Date first.'))

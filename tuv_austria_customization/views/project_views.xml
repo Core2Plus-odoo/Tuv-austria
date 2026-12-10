@@ -107,9 +107,6 @@
                     <!-- One step at a time: each button shows only while the project
                          sits in the stage right before it. -->
                     <button name="action_move_next_stage" type="object"
-                        string="Submit to Application Review" class="btn-primary"
-                        invisible="stage_name != 'Review Approved'"/>
-                    <button name="action_move_next_stage" type="object"
                         string="Submit to Contract Received" class="btn-primary"
                         invisible="stage_name != 'Application Review'"/>
                     <button name="action_move_next_stage" type="object"

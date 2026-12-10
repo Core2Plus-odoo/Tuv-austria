@@ -27,8 +27,8 @@ def reviewer_problems(project, user):
     # Administrators may always review, without the competence/independence checks.
     if user.has_group('base.group_system'):
         return problems
-    if not user.has_group('tuv_austria_customization.group_technical_reviewer'):
-        problems.append(_('%s is not a Technical Reviewer', user.name))
+    if not user.has_group('tuv_austria_customization.group_planning_team'):
+        problems.append(_('%s is not in the Planning Team', user.name))
         return problems
     partner = user.partner_id
     missing_ea = project.ea_code_ids - partner.approved_ea_code_ids
@@ -180,7 +180,7 @@ class ProjectProject(models.Model):
 
     @api.depends('ea_code_ids', 'atjf_standards', 'audit_team_ids', 'report_submitted_by')
     def _compute_technical_reviewer_candidate_ids(self):
-        groups = (self.env.ref('tuv_austria_customization.group_technical_reviewer')
+        groups = (self.env.ref('tuv_austria_customization.group_planning_team')
                   | self.env.ref('base.group_system'))
         reviewers = self.env['res.users'].search([('all_group_ids', 'in', groups.ids)])
         for project in self:

@@ -35,13 +35,13 @@
                         invisible="state not in ('open', 'in_progress')"/>
                     <button name="action_verify" type="object" string="Verify Effective" class="btn-primary"
                         invisible="state != 'done'"
-                        groups="tuv_austria_customization.group_certification_manager,base.group_system"/>
+                        groups="tuv_austria_customization.group_planning_team,base.group_system"/>
                     <button name="action_reopen" type="object" string="Not Effective - Reopen"
                         invisible="state != 'done'"
-                        groups="tuv_austria_customization.group_certification_manager,base.group_system"/>
+                        groups="tuv_austria_customization.group_planning_team,base.group_system"/>
                     <button name="action_cancel" type="object" string="Cancel"
                         invisible="state in ('verified', 'cancelled')"
-                        groups="tuv_austria_customization.group_certification_manager,base.group_system"/>
+                        groups="tuv_austria_customization.group_planning_team,base.group_system"/>
                     <field name="state" widget="statusbar" statusbar_visible="open,in_progress,done,verified"/>
                 </header>
                 <sheet>
@@ -142,10 +142,10 @@
             <xpath expr="//header/button[@name='action_resend']" position="after">
                 <button name="action_create_improvement_action" type="object" string="Create Action"
                     invisible="state != 'answered'"
-                    groups="tuv_austria_customization.group_certification_manager,base.group_system"/>
+                    groups="tuv_austria_customization.group_planning_team,base.group_system"/>
                 <button name="action_complete_review" type="object" string="Complete Review" class="btn-primary"
                     invisible="state != 'answered'"
-                    groups="tuv_austria_customization.group_certification_manager,base.group_system"/>
+                    groups="tuv_austria_customization.group_planning_team,base.group_system"/>
             </xpath>
             <xpath expr="//sheet" position="inside">
                 <field name="needs_attention" invisible="1"/>

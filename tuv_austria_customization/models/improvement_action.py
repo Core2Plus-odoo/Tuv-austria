@@ -13,9 +13,9 @@ REVIEW_DAYS = 5
 
 def check_certification_manager(env):
     user = env.user
-    if not (user.has_group('tuv_austria_customization.group_certification_manager')
+    if not (user.has_group('tuv_austria_customization.group_planning_team')
             or user.has_group('base.group_system')):
-        raise UserError(_('Only the Certification Manager can do this.'))
+        raise UserError(_('Only the Planning Team can do this.'))
 
 
 class ClientFeedback(models.Model):
@@ -49,7 +49,7 @@ class ClientFeedback(models.Model):
     def _submit(self, answers, comments):
         res = super()._submit(answers, comments)
         # straight onto the Certification Manager's desk
-        group = self.env.ref('tuv_austria_customization.group_certification_manager')
+        group = self.env.ref('tuv_austria_customization.group_planning_team')
         managers = self.env['res.users'].sudo().search([('all_group_ids', 'in', group.id)])
         for fb in self:
             summary = (_('LOW FEEDBACK - review %(name)s (average %(avg)s)', name=fb.name, avg=fb.average_score)
@@ -186,7 +186,7 @@ class ImprovementAction(models.Model):
                 raise UserError(_('%s: describe what was done.', action.name))
             action.write({'state': 'done', 'completed_on': fields.Date.context_today(action)})
             action.activity_feedback(['mail.mail_activity_data_todo'], feedback=_('Implemented.'))
-            group = self.env.ref('tuv_austria_customization.group_certification_manager')
+            group = self.env.ref('tuv_austria_customization.group_planning_team')
             for user in self.env['res.users'].search([('all_group_ids', 'in', group.id)]) or self.env.user:
                 action.activity_schedule('mail.mail_activity_data_todo', user_id=user.id,
                                          summary=_('Verify effectiveness of %s', action.name))

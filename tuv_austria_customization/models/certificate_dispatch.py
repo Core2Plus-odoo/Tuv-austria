@@ -46,9 +46,9 @@ class TuvCertificate(models.Model):
     # ------------------------------------------------------------------
     def _check_approver(self):
         user = self.env.user
-        if not (user.has_group('tuv_austria_customization.group_certificate_approver')
+        if not (user.has_group('tuv_austria_customization.group_planning_team')
                 or user.has_group('base.group_system')):
-            raise UserError(_('Only a Certificate Approver can review and approve a certificate.'))
+            raise UserError(_('Only the Planning Team can review and approve a certificate.'))
 
     def action_approve_certificate(self):
         self._check_approver()
