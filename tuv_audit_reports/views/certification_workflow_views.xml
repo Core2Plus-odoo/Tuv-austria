@@ -35,7 +35,7 @@
                     </group>
                     <div class="text-muted mb-2">
                         Add one line for each document of this audit's pack (e.g. Audit Plan, Attendance Sheet,
-                        Audit Checklist), attach the file and tick "Attached" to confirm it.
+                        Audit Checklist) and attach the file.
                     </div>
                     <field name="audit_pack_line_ids" readonly="audit_pack_state == 'submitted'">
                         <list editable="bottom">
@@ -43,7 +43,6 @@
                             <field name="name"/>
                             <field name="file" filename="file_name" widget="binary"/>
                             <field name="file_name" column_invisible="1"/>
-                            <field name="confirmed" widget="boolean_toggle"/>
                             <field name="notes" optional="show"/>
                             <field name="uploaded_by" optional="show"/>
                             <field name="uploaded_on" optional="hide"/>

@@ -57,6 +57,87 @@ IMS_AUDIT_METHOD = {
 }
 
 
+# The client templates space their table cells apart with "inset" borders: Word draws
+# that as thin light-grey lines, LibreOffice (the preview) as thick double black lines.
+# Thin single light-grey lines look like the form in Word in both.
+BORDER_SIDES = ('top', 'left', 'bottom', 'right', 'start', 'end', 'insideH', 'insideV')
+BORDER_COLOR = 'A6A6A6'
+
+
+def _single_borders(root):
+    """One thin light-grey border line per cell, in every table of ``root``."""
+    for spacing in list(root.iter(W + 'tblCellSpacing')):
+        spacing.getparent().remove(spacing)
+    for borders in root.iter(W + 'tblBorders', W + 'tcBorders'):
+        for side in borders:
+            if etree.QName(side).localname in BORDER_SIDES \
+                    and side.get(W + 'val') not in ('nil', 'none'):
+                side.set(W + 'val', 'single')
+                side.set(W + 'sz', '4')
+                side.set(W + 'color', BORDER_COLOR)
+                for attr in ('themeColor', 'themeTint', 'themeShade'):
+                    side.attrib.pop(W + attr, None)
+
+
+# tblPr children that come after tblBorders
+TBLPR_AFTER_BORDERS = ('shd', 'tblLayout', 'tblCellMar', 'tblLook', 'tblCaption',
+                       'tblDescription')
+WP = '{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}'
+
+
+def _header_borders_and_logo(root):
+    """Page header of a form: tables whose lines come from the table style get the
+    same thin light-grey lines, and the floating logo becomes a picture centred in
+    its cell (LibreOffice places the floating one off-centre)."""
+    for tbl_pr in root.iter(W + 'tblPr'):
+        if tbl_pr.find(W + 'tblBorders') is not None:
+            continue
+        borders = etree.Element(W + 'tblBorders')
+        for side in ('top', 'left', 'bottom', 'right', 'insideH', 'insideV'):
+            etree.SubElement(borders, W + side, {
+                W + 'val': 'single', W + 'sz': '4', W + 'space': '0', W + 'color': BORDER_COLOR})
+        after = next((c for c in tbl_pr
+                      if etree.QName(c).localname in TBLPR_AFTER_BORDERS), None)
+        if after is not None:
+            after.addprevious(borders)
+        else:
+            tbl_pr.append(borders)
+    for anchor in list(root.iter(WP + 'anchor')):
+        if anchor.find('.//' + W + 'tc') is not None or not any(
+                a.tag == W + 'tc' for a in anchor.iterancestors()):
+            continue
+        inline = etree.Element(WP + 'inline', {'distT': '0', 'distB': '0',
+                                                'distL': '0', 'distR': '0'})
+        for tag in ('extent', 'effectExtent', 'docPr', 'cNvGraphicFramePr'):
+            child = anchor.find(WP + tag)
+            if child is not None:
+                inline.append(child)
+        graphic = anchor.find('{http://schemas.openxmlformats.org/drawingml/2006/main}graphic')
+        inline.append(graphic)
+        anchor.addprevious(inline)
+        anchor.getparent().remove(anchor)
+        paragraph = next(a for a in inline.iterancestors() if a.tag == W + 'p')
+        p_pr = paragraph.find(W + 'pPr')
+        if p_pr is None:
+            p_pr = etree.Element(W + 'pPr')
+            paragraph.insert(0, p_pr)
+        jc = p_pr.find(W + 'jc')
+        if jc is None:
+            jc = etree.Element(W + 'jc')
+            # jc goes before rPr / sectPr / pPrChange in pPr
+            tail = next((c for c in p_pr if etree.QName(c).localname
+                         in ('textDirection', 'textAlignment', 'textboxTightWrap', 'outlineLvl', 'divId',
+                             'cnfStyle', 'rPr', 'sectPr', 'pPrChange')), None)
+            if tail is not None:
+                tail.addprevious(jc)
+            else:
+                p_pr.append(jc)
+        jc.set(W + 'val', 'center')
+        spacing = p_pr.find(W + 'spacing')
+        if spacing is not None:
+            spacing.attrib.pop(W + 'before', None)
+            spacing.attrib.pop(W + 'after', None)
+
 # ----------------------------------------------------------------------------
 # Word helpers
 # ----------------------------------------------------------------------------
@@ -672,12 +753,21 @@ class ProjectProject(models.Model):
         for tbl, plan in zip(tables, plans):
             if plan:
                 _fill_table(tbl, plan, skip_rows)
+        _single_borders(root)
 
         out = io.BytesIO()
         with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as zout:
             for item in zin.infolist():
                 data = zin.read(item.filename)
-                if item.filename == 'word/document.xml':
+                if re.fullmatch(r'word/(header|footer)\d*\.xml', item.filename):
+                    part = etree.fromstring(data)
+                    _single_borders(part)
+                    if item.filename.startswith('word/header') and report_name in (
+                            'tuv_audit_reports.mdc_esyd_ims', 'tuv_audit_reports.mdc_pnac'):
+                        _header_borders_and_logo(part)
+                    data = etree.tostring(part, xml_declaration=True, encoding='UTF-8',
+                                          standalone=True)
+                elif item.filename == 'word/document.xml':
                     data = etree.tostring(root, xml_declaration=True, encoding='UTF-8',
                                           standalone=True)
                 elif signature and item.filename == 'word/_rels/document.xml.rels':

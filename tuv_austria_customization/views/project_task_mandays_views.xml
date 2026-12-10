@@ -515,7 +515,7 @@
                  the Mandays sections do not already show (audit team, EA code, covered
                  standards, audit dates and man-days are the same fields). -->
             <page name="mandays_calculation" position="attributes">
-                <attribute name="string">Mandays Calculation &amp; ATJF</attribute>
+                <attribute name="string">Mandays Calculation / ATJF</attribute>
             </page>
             <xpath expr="//page[@name='mandays_calculation']/div[hasclass('o_tuv_mandays_page')]" position="before">
                 <div class="mb-2" invisible="not md_sale_order_id">

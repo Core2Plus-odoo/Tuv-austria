@@ -64,6 +64,7 @@ The audit forms of TUV Austria, kept as records in Odoo instead of Word files.
         'report/acc_aqg_checklists_report.xml',
         'report/mdc_docx_reports.xml',
         'views/certification_workflow_views.xml',
+        'views/project_hidden_tabs_views.xml',
         'views/menus.xml',
         'data/audit_report_data.xml',
         'data/audit_checklist_data.xml',

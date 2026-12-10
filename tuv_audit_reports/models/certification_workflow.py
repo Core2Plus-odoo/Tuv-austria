@@ -217,10 +217,6 @@ class ProjectProject(models.Model):
         if missing_file:
             raise UserError(_('Attach these documents first:\n- %s',
                               '\n- '.join(missing_file.mapped('name'))))
-        unticked = lines.filtered(lambda l: not l.confirmed)
-        if unticked:
-            raise UserError(_('Tick "Attached" to confirm these documents:\n- %s',
-                              '\n- '.join(unticked.mapped('name'))))
         project = self.sudo()
         project.write({'audit_pack_state': 'submitted', 'audit_pack_submitted_by': self.env.uid,
                        'audit_pack_submitted_on': fields.Datetime.now()})
