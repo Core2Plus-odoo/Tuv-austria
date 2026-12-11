@@ -16,7 +16,7 @@
                             <field name="form_subtitle" readonly="1" class="d-inline"/>
                             <span class="ms-2 small"><field name="form_reference" readonly="1" class="d-inline"/></span>
                         </div>
-                        <h1><field name="name"/></h1>
+                        <h1><field name="name"/> </h1>
                     </div>
                     <field name="audit_report_key" invisible="1"/>
                     <field name="audit_report_uses_info" invisible="1"/>
