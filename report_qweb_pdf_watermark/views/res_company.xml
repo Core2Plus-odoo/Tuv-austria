@@ -8,7 +8,7 @@
 
             <xpath expr="//field[@name='currency_id']" position="after">
                 <field
-                    name="pdf_watermark"
+                    name="pdf_watermark "
                     widget="pdf_viewer"
                     help="Upload a PDF (or an image) to use as the company letterhead. It is printed behind the reports listed below."
                 />
