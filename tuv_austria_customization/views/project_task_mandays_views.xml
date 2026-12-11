@@ -494,10 +494,9 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <field name="atjf_state" invisible="1"/>
-                <field name="atjf_approved_once" invisible="1"/>
                 <button name="action_atjf_submit" type="object"
                     string="Submit MDC / ATJF for Review" class="btn-primary"
-                    invisible="atjf_state != 'draft' or not md_sale_order_id or atjf_approved_once"/>
+                    invisible="atjf_state != 'draft' or not md_sale_order_id"/>
                 <button name="action_atjf_approve" type="object"
                     string="Approve ATJF" class="btn-primary"
                     groups="tuv_austria_customization.group_planning_team,base.group_system"

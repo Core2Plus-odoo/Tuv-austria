@@ -15,7 +15,7 @@ The audit forms of TUV Austria, kept as records in Odoo instead of Word files.
     'author': "Core2Plus",
     'website': "https://www.core2plus.com",
     'category': 'Services/Certification',
-    'version': '1.7',
+    'version': '1.8',
 
     'depends': ['base', 'project', 'sale_timesheet', 'tuv_austria_customization'],
 
@@ -66,15 +66,6 @@ The audit forms of TUV Austria, kept as records in Odoo instead of Word files.
         'views/certification_workflow_views.xml',
         'views/project_surveillance_views.xml',
         'views/project_hidden_tabs_views.xml',
-        'views/menus.xml',
-        'data/audit_report_data.xml',
-        'data/audit_checklist_data.xml',
-        'data/audit_forms_data.xml',
-        'data/acc_reuse_data.xml',
-        'data/acc_audit_plans_data.xml',
-        'data/acc_audit_reports_data.xml',
-        'data/acc_small_forms_data.xml',
-        'data/acc_aqg_checklists_data.xml',
         'data/certification_workflow_data.xml',
     ],
 

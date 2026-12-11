@@ -28,9 +28,6 @@ class ProjectProject(models.Model):
     atjf_reviewed_by = fields.Many2one('res.users', string='Reviewed By', readonly=True, copy=False)
     atjf_reviewed_on = fields.Datetime(string='Reviewed On', readonly=True, copy=False)
     atjf_review_notes = fields.Text(string='Review Notes', copy=False)
-    # Set on the first approval and kept: once the MDC / ATJF has been approved, Submit MDC /
-    # ATJF for Review is not offered again (also not on the 1st / 2nd Surveillance copies)
-    atjf_approved_once = fields.Boolean(string='MDC / ATJF Approved Once', readonly=True)
 
     # Client site, as the ATJF prints it: the audit site of the application form,
     # falling back on the client's own address when sales left it empty.
@@ -109,7 +106,6 @@ class ProjectProject(models.Model):
             raise UserError(_('Only the planning team can review an ATJF.'))
         self.write({
             'atjf_state': 'reviewed',
-            'atjf_approved_once': True,
             'atjf_reviewed_by': self.env.user.id,
             'atjf_reviewed_on': fields.Datetime.now(),
         })
