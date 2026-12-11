@@ -43,7 +43,7 @@ WORKFLOW_FIELDS = {
     'tr_review_completed_date', 'tr_review_completed_note', 'tr_review_completed_attachment_ids',
     'tr_check_complete', 'tr_check_payment', 'tr_final_check_note',
     'tr_certificate_decision_date', 'tr_certificate_decision_note',
-    'tr_certificate_decision_attachment_ids',
+    'tr_certificate_decision_attachment_ids', 'tr_issue_new_certificate',
     'cs_received_date', 'cs_file_1', 'cs_file_1_name', 'cs_file_2', 'cs_file_2_name',
     'cs_dispatch_method', 'cs_dispatch_date', 'cs_recipient', 'cs_courier_company',
     'cs_tracking_number', 'cs_email_account', 'cs_email_to', 'cs_dispatch_note',
@@ -88,13 +88,13 @@ class ProjectProject(models.Model):
     # ------------------------------------------------------------------
     # Audit Pack (R2, R3)
     # ------------------------------------------------------------------
-    audit_pack_line_ids = fields.One2many('tuv.audit.pack.line', 'project_id', string='Audit Pack')
+    audit_pack_line_ids = fields.One2many('tuv.audit.pack.line', 'project_id', string='Audit Pack', copy=False)
     audit_pack_deadline = fields.Date(
         string='Audit Pack Deadline', tracking=True,
         compute='_compute_audit_pack_deadline', store=True, readonly=False,
         help='Audit date St.1 (Mandays Calculation / ATJF tab) + 5 days; it can still be '
              'changed by hand. The auditor has to submit the audit pack by this date. If it '
-             'is not submitted by then, a pending reminder goes out every day.')
+             'is not submitted by then, a pending reminder goes out every day.', copy=False)
     audit_pack_state = fields.Selection([
         ('pending', 'Pending'),
         ('submitted', 'Submitted'),
@@ -103,45 +103,48 @@ class ProjectProject(models.Model):
                                               readonly=True, copy=False)
     audit_pack_submitted_on = fields.Datetime(string='Audit Pack Submitted On', readonly=True, copy=False)
     audit_pack_overdue = fields.Boolean(string='Audit Pack Overdue', compute='_compute_audit_pack_overdue')
-    audit_pack_notes = fields.Text(string='Audit Pack Remarks')
+    audit_pack_notes = fields.Text(string='Audit Pack Remarks', copy=False)
 
     # ------------------------------------------------------------------
     # Technical Review status (R4)
     # ------------------------------------------------------------------
     tr_status = fields.Selection(TR_STATUS, string='Technical Review Status',
                                  compute='_compute_tr_status', store=True, tracking=True)
-    tr_initial_date = fields.Date(string='Initial Review Date')
-    tr_initial_note = fields.Text(string='Initial Review Remarks')
+    tr_initial_date = fields.Date(string='Initial Review Date', copy=False)
+    tr_initial_note = fields.Text(string='Initial Review Remarks', copy=False)
     tr_initial_attachment_ids = fields.Many2many(
         'ir.attachment', 'tuv_project_tr_initial_attachment_rel', 'project_id', 'attachment_id',
-        string='Initial Review Attachments')
-    tr_finding_close_date = fields.Date(string='Finding Close Date')
-    tr_finding_close_note = fields.Text(string='Finding Close Remarks')
+        string='Initial Review Attachments', copy=False)
+    tr_finding_close_date = fields.Date(string='Finding Close Date', copy=False)
+    tr_finding_close_note = fields.Text(string='Finding Close Remarks', copy=False)
     tr_finding_close_attachment_ids = fields.Many2many(
         'ir.attachment', 'tuv_project_tr_finding_attachment_rel', 'project_id', 'attachment_id',
-        string='Finding Close Attachments')
-    tr_review_completed_date = fields.Date(string='Review Completed Date')
-    tr_review_completed_note = fields.Text(string='Review Completed Remarks')
+        string='Finding Close Attachments', copy=False)
+    tr_review_completed_date = fields.Date(string='Review Completed Date', copy=False)
+    tr_review_completed_note = fields.Text(string='Review Completed Remarks', copy=False)
     tr_review_completed_attachment_ids = fields.Many2many(
         'ir.attachment', 'tuv_project_tr_completed_attachment_rel', 'project_id', 'attachment_id',
-        string='Review Completed Attachments')
+        string='Review Completed Attachments', copy=False)
     tr_review_approved_by = fields.Many2one('res.users', string='Technical Review Approved By', readonly=True, copy=False)
     tr_review_approved_on = fields.Datetime(string='Technical Review Approved On', readonly=True, copy=False)
-    tr_check_complete = fields.Boolean(string='All Documents / Records Complete')
-    tr_check_payment = fields.Boolean(string='Payment Clear')
-    tr_final_check_note = fields.Text(string='Final Check Remarks')
+    tr_check_complete = fields.Boolean(string='All Documents / Records Complete', copy=False)
+    tr_check_payment = fields.Boolean(string='Payment Clear', copy=False)
+    tr_final_check_note = fields.Text(string='Final Check Remarks', copy=False)
     tr_final_check_by = fields.Many2one('res.users', string='Final Check By', readonly=True, copy=False)
     tr_final_check_on = fields.Datetime(string='Final Check On', readonly=True, copy=False)
-    tr_certificate_decision_date = fields.Date(string='Certificate Decision Date', tracking=True)
-    tr_certificate_decision_note = fields.Text(string='Certificate Decision Remarks')
+    tr_certificate_decision_date = fields.Date(string='Certificate Decision Date', tracking=True, copy=False)
+    tr_certificate_decision_note = fields.Text(string='Certificate Decision Remarks', copy=False)
     tr_certificate_decision_attachment_ids = fields.Many2many(
         'ir.attachment', 'tuv_project_tr_decision_attachment_rel', 'project_id', 'attachment_id',
-        string='Certificate Decision Attachments')
+        string='Certificate Decision Attachments', copy=False)
+    # 1st / 2nd Surveillance only: the certificate decision and the Certificate Status tab
+    # are used only when a new certificate has to be issued for this surveillance
+    tr_issue_new_certificate = fields.Boolean(string='Need to Issue New Certificate', copy=False)
 
     # ------------------------------------------------------------------
     # Certificate Status (R5)
     # ------------------------------------------------------------------
-    cs_received_date = fields.Date(string='Received From International Office On')
+    cs_received_date = fields.Date(string='Received From International Office On', copy=False)
     cs_file_1 = fields.Binary(string='Certificate - Format 1', attachment=True, copy=False)
     cs_file_1_name = fields.Char(string='Certificate - Format 1 File Name', copy=False)
     cs_file_2 = fields.Binary(string='Certificate - Format 2', attachment=True, copy=False)
@@ -156,14 +159,14 @@ class ProjectProject(models.Model):
     ], string='Print Status', default='not_printed', required=True, copy=False, tracking=True)
     cs_printed_by = fields.Many2one('res.users', string='Printed By', readonly=True, copy=False)
     cs_printed_on = fields.Datetime(string='Printed On', readonly=True, copy=False)
-    cs_dispatch_method = fields.Selection(DISPATCH_METHODS, string='Dispatched By')
-    cs_dispatch_date = fields.Date(string='Dispatch Date')
-    cs_recipient = fields.Char(string='Recipient')
-    cs_courier_company = fields.Char(string='Courier Company')
-    cs_tracking_number = fields.Char(string='Tracking Number')
-    cs_email_account = fields.Char(string='Sent From (Email Account)')
-    cs_email_to = fields.Char(string='Sent To (Email)')
-    cs_dispatch_note = fields.Char(string='Dispatch Remarks')
+    cs_dispatch_method = fields.Selection(DISPATCH_METHODS, string='Dispatched By', copy=False)
+    cs_dispatch_date = fields.Date(string='Dispatch Date', copy=False)
+    cs_recipient = fields.Char(string='Recipient', copy=False)
+    cs_courier_company = fields.Char(string='Courier Company', copy=False)
+    cs_tracking_number = fields.Char(string='Tracking Number', copy=False)
+    cs_email_account = fields.Char(string='Sent From (Email Account)', copy=False)
+    cs_email_to = fields.Char(string='Sent To (Email)', copy=False)
+    cs_dispatch_note = fields.Char(string='Dispatch Remarks', copy=False)
 
     # ------------------------------------------------------------------
     # Saving by project users
@@ -181,11 +184,14 @@ class ProjectProject(models.Model):
     # ------------------------------------------------------------------
     # Audit Pack
     # ------------------------------------------------------------------
-    @api.depends('md_audit_date_st1')
+    @api.depends('md_audit_date_st1', 'md_audit_date_surveillance', 'surveillance_no')
     def _compute_audit_pack_deadline(self):
         for project in self:
-            if project.md_audit_date_st1:
-                project.audit_pack_deadline = project.md_audit_date_st1 + timedelta(days=5)
+            # a surveillance counts from its own audit date, the main audit from St.1
+            audit_date = (project.md_audit_date_surveillance if project.surveillance_no
+                          else project.md_audit_date_st1)
+            if audit_date:
+                project.audit_pack_deadline = audit_date + timedelta(days=5)
             else:
                 project.audit_pack_deadline = project.audit_pack_deadline
 
@@ -313,7 +319,7 @@ class ProjectProject(models.Model):
             project.tr_status = status
 
     @api.constrains('tr_initial_date', 'tr_finding_close_date', 'tr_review_completed_date',
-                    'tr_certificate_decision_date')
+                    'tr_certificate_decision_date', 'tr_issue_new_certificate')
     def _check_tr_order(self):
         steps = [
             ('tr_initial_date', _('Initial Review')),
@@ -335,6 +341,11 @@ class ProjectProject(models.Model):
                 raise ValidationError(_(
                     'The Certificate Decision Date can only be entered once the review is approved '
                     'and the final check (completeness and payment) is done.'))
+            if (project.surveillance_no and project.tr_certificate_decision_date
+                    and not project.tr_issue_new_certificate):
+                raise ValidationError(_(
+                    'Tick "Need to Issue New Certificate" to enter the Certificate Decision Date of a '
+                    'surveillance (or remove the date before unticking it).'))
 
     def action_tr_approve_review(self):
         """The responsible user approves the completed review: only then it moves on."""

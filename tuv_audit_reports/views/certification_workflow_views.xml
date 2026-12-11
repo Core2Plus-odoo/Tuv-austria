@@ -145,7 +145,13 @@
                     <div class="text-muted mb-2" invisible="tr_final_check_on">
                         Available once the final check is done. Entering the date sets the status to Certificate Issued.
                     </div>
-                    <group invisible="not tr_final_check_on">
+                    <!-- 1st / 2nd Surveillance: the decision is only used when a new certificate is issued -->
+                    <group invisible="not tr_final_check_on or not surveillance_no">
+                        <group>
+                            <field name="tr_issue_new_certificate"/>
+                        </group>
+                    </group>
+                    <group invisible="not tr_final_check_on or (surveillance_no and not tr_issue_new_certificate)">
                         <group>
                             <field name="tr_certificate_decision_date" string="Certificate Decision Date"/>
                         </group>
@@ -154,7 +160,8 @@
                                 string="Attachments"/>
                         </group>
                     </group>
-                    <field name="tr_certificate_decision_note" placeholder="Remarks..." invisible="not tr_final_check_on"/>
+                    <field name="tr_certificate_decision_note" placeholder="Remarks..."
+                        invisible="not tr_final_check_on or (surveillance_no and not tr_issue_new_certificate)"/>
                 </page>
             </xpath>
         </field>
@@ -168,7 +175,7 @@
         <field name="inherit_id" ref="tuv_audit_reports.edit_project_certificate_dispatch_tab"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='certificate_dispatch']" position="after">
-                <page name="certificate_status" string="Certificate Status">
+                <page name="certificate_status" string="Certificate Status" invisible="surveillance_no and not tr_issue_new_certificate">
                     <group>
                         <group string="Status">
                             <field name="cs_issue_status" widget="badge"

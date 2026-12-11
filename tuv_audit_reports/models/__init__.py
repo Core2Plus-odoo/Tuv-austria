@@ -18,3 +18,4 @@ from . import audit_execution_ack
 from . import mdc_docx
 from . import document_preview
 from . import certification_workflow
+from . import project_surveillance
