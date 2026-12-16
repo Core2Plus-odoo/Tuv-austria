@@ -124,7 +124,7 @@
     <menuitem id="menu_tuv_certificate_register_root"
         name="Certificate Register"
         sequence="70"
-        groups="tuv_austria_customization.group_register_viewer,tuv_austria_customization.group_planning_team,tuv_austria_customization.group_certificate_approver,base.group_system"/>
+        groups="tuv_austria_customization.group_planning_team,base.group_system"/>
     <menuitem id="menu_tuv_certificate_register"
         action="action_tuv_certificate_register"
         name="Certificate Register"

@@ -9,10 +9,10 @@
             <xpath expr="//header/button[@name='action_cancel']" position="before">
                 <button name="action_approve_certificate" type="object" string="Approve Certificate"
                     class="btn-primary" invisible="state != 'prepared'"
-                    groups="tuv_austria_customization.group_certificate_approver,base.group_system"/>
+                    groups="tuv_austria_customization.group_planning_team,base.group_system"/>
                 <button name="action_return_to_preparation" type="object" string="Return to Preparation"
                     invisible="state != 'prepared'"
-                    groups="tuv_austria_customization.group_certificate_approver,base.group_system"/>
+                    groups="tuv_austria_customization.group_planning_team,base.group_system"/>
                 <button name="action_print_certificate" type="object" string="Print Certificate"
                     class="btn-primary" icon="fa-print" invisible="state != 'approved'"/>
                 <button name="action_print_certificate" type="object" string="Reprint" icon="fa-print"

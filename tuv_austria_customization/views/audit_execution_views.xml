@@ -55,9 +55,6 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <field name="audit_state" invisible="1"/>
-                <button name="action_audit_start" type="object"
-                    string="Start Audit" class="btn-primary"
-                    invisible="audit_state != 'not_started' or atjf_state != 'reviewed'"/>
                 <button name="action_audit_complete" type="object"
                     string="Complete Audit" class="btn-primary"
                     invisible="audit_state != 'in_progress'"/>

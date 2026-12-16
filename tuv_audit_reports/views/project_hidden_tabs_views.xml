@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tabs not wanted on the project form: Audit Plan, Audit Checklist, Audit Execution,
+         Audit Report and Certificate Text (page certificate_dispatch). They are hidden, not
+         removed, because other views (Audit Pack, Technical Review, Certificate Status and the
+         certificate-text blocks) are placed relative to these pages. Priority 999 so it runs
+         after every other view that adds or replaces them. -->
+    <record id="edit_project_hide_audit_tabs" model="ir.ui.view">
+        <field name="name">project.project.form.hide.audit.tabs</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="priority">999</field>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='audit_plan_report']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='audit_execution']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='audit_execution_ack']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='audit_report']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='certificate_dispatch']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -30,10 +30,10 @@
                 <header>
                     <button name="action_record_response" type="object" string="Record Client Response"
                         class="btn-primary" invisible="notice_type != 'suspension' or state != 'awaiting'"
-                        groups="tuv_austria_customization.group_planning_team,tuv_austria_customization.group_certification_manager,base.group_system"/>
+                        groups="tuv_austria_customization.group_planning_team,base.group_system"/>
                     <button name="action_lift_suspension" type="object" string="Lift Suspension"
                         invisible="notice_type != 'suspension' or state not in ('awaiting', 'responded')"
-                        groups="tuv_austria_customization.group_planning_team,tuv_austria_customization.group_certification_manager,base.group_system"/>
+                        groups="tuv_austria_customization.group_planning_team,base.group_system"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -136,7 +136,7 @@
 
     <menuitem id="menu_tuv_management_review" action="action_tuv_management_review"
         name="Management Review Report" parent="project.menu_main_pm" sequence="24"
-        groups="tuv_austria_customization.group_planning_team,tuv_austria_customization.group_certification_manager,base.group_system"/>
+        groups="tuv_austria_customization.group_planning_team,base.group_system"/>
 
     <!-- Certificate: its certification status and notices -->
     <record id="view_tuv_certificate_form_notice" model="ir.ui.view">

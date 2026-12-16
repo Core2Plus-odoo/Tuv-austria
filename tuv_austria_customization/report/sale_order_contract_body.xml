@@ -66,7 +66,7 @@
                                 margin: 6px 0 14px 0; page-break-inside: avoid;
                             }
                             .tuv_ct table.ct_tbl td, .tuv_ct table.ct_tbl th {
-                                border: 1px solid #000000; padding: 4px 6px; font-size: 11px;
+                                border: 1.5px solid #000000; padding: 4px 6px; font-size: 11px;
                                 text-align: center; vertical-align: middle;
                             }
                             .tuv_ct table.ct_tbl th { font-weight: 800; }
@@ -116,7 +116,7 @@
                                next label instead of the border running into it. */
                             .tuv_ct table.ct_sign td.ct_sign_line { padding-right: 34px; }
                             .tuv_ct table.ct_sign td.ct_sign_line .ct_rule {
-                                border-bottom: 1px solid #000000; height: 15px;
+                                border-bottom: 1.5px solid #000000; height: 15px;
                             }
                             .tuv_ct table.ct_sign tr.ct_sign_gap td { height: 16px; }
 
@@ -148,7 +148,7 @@
                                 font-weight: 800; width: 36%; padding-right: 14px;
                             }
                             .tuv_ct table.ct_contact td.ct_contact_line .ct_rule {
-                                border-bottom: 1px solid #000000; height: 14px;
+                                border-bottom: 1.5px solid #000000; height: 14px;
                             }
 
                             /* ---------- Annexure 1 (PNAC only) ---------- */

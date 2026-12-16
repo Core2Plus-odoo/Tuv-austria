@@ -495,7 +495,7 @@
             <xpath expr="//header" position="inside">
                 <field name="atjf_state" invisible="1"/>
                 <button name="action_atjf_submit" type="object"
-                    string="Submit ATJF for Review" class="btn-primary"
+                    string="Submit MDC / ATJF for Review" class="btn-primary"
                     invisible="atjf_state != 'draft' or not md_sale_order_id"/>
                 <button name="action_atjf_approve" type="object"
                     string="Approve ATJF" class="btn-primary"
@@ -505,17 +505,13 @@
                     string="ATJF Back to Draft"
                     groups="tuv_austria_customization.group_planning_team,base.group_system"
                     invisible="atjf_state == 'draft'"/>
-                <button name="action_send_audit_plan" type="object"
-                    string="Send Audit Plan to Client"
-                    groups="tuv_austria_customization.group_planning_team,base.group_system"
-                    invisible="atjf_state != 'reviewed'"/>
             </xpath>
 
             <!-- ATJF and Mandays Calculation are one tab: the ATJF part only adds what
                  the Mandays sections do not already show (audit team, EA code, covered
                  standards, audit dates and man-days are the same fields). -->
             <page name="mandays_calculation" position="attributes">
-                <attribute name="string">Mandays Calculation &amp; ATJF</attribute>
+                <attribute name="string">Mandays Calculation / ATJF</attribute>
             </page>
             <xpath expr="//page[@name='mandays_calculation']/div[hasclass('o_tuv_mandays_page')]" position="before">
                 <div class="mb-2" invisible="not md_sale_order_id">

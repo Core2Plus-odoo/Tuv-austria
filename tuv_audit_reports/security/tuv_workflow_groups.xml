@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Minutes of Meeting 04.12: the scheme department / operations get the Audit Pack
+         notifications and approve the technical review status. Own privilege, so it can be
+         given next to any other TUV right. -->
+    <record id="privilege_tuv_scheme_operations" model="res.groups.privilege">
+        <field name="name">TUV Austria - Scheme / Operations</field>
+        <field name="category_id" ref="tuv_austria_customization.module_category_tuv_austria"/>
+        <field name="sequence">57</field>
+    </record>
+
+    <record id="group_scheme_operations" model="res.groups">
+        <field name="name">Scheme / Operations</field>
+        <field name="privilege_id" ref="privilege_tuv_scheme_operations"/>
+        <field name="implied_ids" eval="[(4, ref('project.group_project_user'))]"/>
+    </record>
+
+    <!-- The last check before the certificate decision: everything complete and the payment
+         clear (Maryam in the meeting). -->
+    <record id="privilege_tuv_final_check" model="res.groups.privilege">
+        <field name="name">TUV Austria - Final Check</field>
+        <field name="category_id" ref="tuv_austria_customization.module_category_tuv_austria"/>
+        <field name="sequence">58</field>
+    </record>
+
+    <record id="group_final_check" model="res.groups">
+        <field name="name">Final Check (Completeness &amp; Payment)</field>
+        <field name="privilege_id" ref="privilege_tuv_final_check"/>
+        <field name="implied_ids" eval="[(4, ref('project.group_project_user'))]"/>
+    </record>
+
+</odoo>

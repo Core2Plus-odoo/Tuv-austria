@@ -525,6 +525,12 @@
             <xpath expr="//page[@name='contract_page']" position="inside">
                 <button name="action_preview_document" type="object" string="Preview Document"
                     icon="fa-eye" class="btn-secondary mt-3" context="{'preview_document': 'contract'}"/>
+                <!-- MoM 04.12 (R1): the contract with or without the digital letterhead -->
+                <button name="action_print_contract" type="object" string="Print With Letterhead"
+                    icon="fa-print" class="btn-secondary mt-3 ms-2"/>
+                <button name="action_print_contract" type="object" string="Print Without Letterhead"
+                    icon="fa-print" class="btn-secondary mt-3 ms-2"
+                    context="{'without_letterhead': True}"/>
             </xpath>
         </field>
     </record>

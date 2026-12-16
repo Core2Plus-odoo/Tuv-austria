@@ -10,3 +10,4 @@ access_tuv_form_report_finding_user,tuv.form.report.finding.user,model_tuv_form_
 access_tuv_form_isms_line_user,tuv.form.isms.line.user,model_tuv_form_isms_line,base.group_user,1,1,1,1
 access_tuv_form_checklist_line_user,tuv.form.checklist.line.user,model_tuv_form_checklist_line,base.group_user,1,1,1,1
 access_tuv_audit_plan_schedule_user,tuv.audit.plan.schedule.user,model_tuv_audit_plan_schedule,base.group_user,1,1,1,1
+access_tuv_audit_pack_line_user,tuv.audit.pack.line.user,model_tuv_audit_pack_line,base.group_user,1,1,1,1

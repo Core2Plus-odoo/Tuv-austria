@@ -12,9 +12,8 @@ SUSPENSION_OVERDUE_MONTHS = 3
 def _check_notice_rights(env):
     user = env.user
     if not (user.has_group('tuv_austria_customization.group_planning_team')
-            or user.has_group('tuv_austria_customization.group_certification_manager')
             or user.has_group('base.group_system')):
-        raise UserError(_('Only the planning team or the Certification Manager can do this.'))
+        raise UserError(_('Only the planning team can do this.'))
 
 
 class ResCompany(models.Model):
@@ -89,8 +88,7 @@ class CertificateNotice(models.Model):
         template_xmlid = {'suspension': 'mail_template_certificate_suspension',
                           'withdrawal': 'mail_template_certificate_withdrawal'}
         planning = self.env.ref('tuv_austria_customization.group_planning_team')
-        managers = self.env.ref('tuv_austria_customization.group_certification_manager')
-        staff = self.env['res.users'].search([('all_group_ids', 'in', (planning | managers).ids)])
+        staff = self.env['res.users'].search([('all_group_ids', 'in', planning.ids)])
         for notice in self:
             client = notice.partner_id
             if client.email:
