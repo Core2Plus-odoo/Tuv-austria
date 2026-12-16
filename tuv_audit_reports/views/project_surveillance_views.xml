@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- 1st / 2nd Surveillance buttons on the main audit project (Audit date St.1 + 1 / 2
+    <!-- 1st / 2nd Surveillance buttons on the main audit project (Certificate Decision Date + 1 / 2
          years); a surveillance project gets a button back to its main audit instead. -->
     <record id="edit_project_surveillance_buttons" model="ir.ui.view">
         <field name="name">project.project.form.surveillance.buttons</field>
@@ -11,10 +11,10 @@
             <div name="button_box" position="inside">
                 <field name="surveillance_parent_id" invisible="1"/>
                 <field name="surveillance_no" invisible="1"/>
-                <field name="md_audit_date_st1" invisible="1"/>
+                <field name="tr_certificate_decision_date" invisible="1"/>
                 <button name="action_open_surveillance" type="object" class="oe_stat_button"
                     icon="fa-calendar-check-o" context="{'surveillance_no': '1'}"
-                    invisible="surveillance_parent_id or not md_audit_date_st1">
+                    invisible="surveillance_parent_id or not tr_certificate_decision_date">
                     <div class="o_stat_info">
                         <span class="o_stat_value"><field name="surveillance_1_date"/></span>
                         <span class="o_stat_text">1st Surveillance</span>
@@ -22,7 +22,7 @@
                 </button>
                 <button name="action_open_surveillance" type="object" class="oe_stat_button"
                     icon="fa-calendar-check-o" context="{'surveillance_no': '2'}"
-                    invisible="surveillance_parent_id or not md_audit_date_st1">
+                    invisible="surveillance_parent_id or not tr_certificate_decision_date">
                     <div class="o_stat_info">
                         <span class="o_stat_value"><field name="surveillance_2_date"/></span>
                         <span class="o_stat_text">2nd Surveillance</span>

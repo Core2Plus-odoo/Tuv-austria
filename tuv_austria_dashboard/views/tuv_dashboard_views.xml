@@ -7,7 +7,7 @@
     </record>
 
     <menuitem id="menu_tuv_dashboard_root"
-        name="Dashboard-Business Insurance"
+        name="Dashboard-Business Assurance"
         web_icon="tuv_austria_dashboard,static/description/icon.png"
         sequence="1"
         groups="base.group_user"/>

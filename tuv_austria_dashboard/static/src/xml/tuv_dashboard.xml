@@ -14,7 +14,7 @@
                     <div class="o_tuv_hero_bar"/>
                     <div class="o_tuv_hero_body">
                         <div>
-                            <div class="o_tuv_hero_eyebrow">Business Insurance</div>
+                            <div class="o_tuv_hero_eyebrow">Business Assurance</div>
                             <h1 class="o_tuv_hero_title">Client Portfolio</h1>
                             <div class="o_tuv_hero_sub">
                                 <t t-esc="state.data.company"/>
