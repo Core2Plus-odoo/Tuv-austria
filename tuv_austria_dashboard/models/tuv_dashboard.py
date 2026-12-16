@@ -4,7 +4,7 @@ from odoo import api, fields, models
 
 
 class TuvDashboard(models.AbstractModel):
-    """Read-only figures behind the Business Insurance dashboard."""
+    """Read-only figures behind the Business Assurance dashboard."""
 
     _name = "tuv.dashboard"
     _description = "TUV Austria Dashboard"

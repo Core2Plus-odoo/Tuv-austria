@@ -1,6 +1,6 @@
 """1st and 2nd Surveillance of an audit project.
 
-The 1st Surveillance falls 1 year after Audit date St.1 (Mandays Calculation / ATJF tab),
+The 1st Surveillance falls 1 year after the Certificate Decision Date (Technical Review tab),
 the 2nd Surveillance 2 years after it. Each one is a project of its own, made from the main
 audit project on its first opening: it carries the same tabs and flow (Audit Pack,
 Technical Review, Certificate Status), and its technical review is its own.
@@ -32,21 +32,21 @@ class ProjectProject(models.Model):
     surveillance_2_date = fields.Date(string='2nd Surveillance Date',
                                       compute='_compute_surveillance_dates')
 
-    @api.depends('md_audit_date_st1')
+    @api.depends('tr_certificate_decision_date')
     def _compute_surveillance_dates(self):
         for project in self:
-            st1 = project.md_audit_date_st1
-            project.surveillance_1_date = st1 and st1 + relativedelta(years=1)
-            project.surveillance_2_date = st1 and st1 + relativedelta(years=2)
+            decision = project.tr_certificate_decision_date
+            project.surveillance_1_date = decision and decision + relativedelta(years=1)
+            project.surveillance_2_date = decision and decision + relativedelta(years=2)
 
     def _surveillance_date(self, number):
         self.ensure_one()
-        return self.md_audit_date_st1 and self.md_audit_date_st1 + relativedelta(years=int(number))
+        return self.tr_certificate_decision_date and self.tr_certificate_decision_date + relativedelta(years=int(number))
 
     def write(self, vals):
         res = super().write(vals)
-        if 'md_audit_date_st1' in vals:
-            # the surveillances move with Audit date St.1
+        if 'tr_certificate_decision_date' in vals:
+            # the surveillances move with the Certificate Decision Date
             for project in self.filtered('surveillance_ids'):
                 for surveillance in project.surveillance_ids.sudo():
                     surveillance.md_audit_date_surveillance = project._surveillance_date(
@@ -59,8 +59,8 @@ class ProjectProject(models.Model):
         number = self.env.context.get('surveillance_no')
         if number not in SURVEILLANCES:
             raise UserError(_('Unknown surveillance.'))
-        if not self.md_audit_date_st1:
-            raise UserError(_('Enter Audit date St.1 on the Mandays Calculation / ATJF tab first.'))
+        if not self.tr_certificate_decision_date:
+            raise UserError(_('Enter the Certificate Decision Date on the Technical Review tab first.'))
         audit_type, label = SURVEILLANCES[number]
         surveillance = self.surveillance_ids.filtered(lambda p: p.surveillance_no == number)[:1]
         if not surveillance:

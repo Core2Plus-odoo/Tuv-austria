@@ -1,10 +1,10 @@
 {
-    'name': "Dashboard-Business Insurance",
+    'name': "Dashboard-Business Assurance",
 
     'summary': "TUV Austria BIC client dashboard - where the certification business stands at a glance",
 
     'description': """
-Dashboard-Business Insurance
+Dashboard-Business Assurance
 ============================
 The opening screen of TUV Austria Bureau of Inspection & Certification.
 
@@ -18,7 +18,7 @@ those contacts.
     'author': "Core2Plus",
     'website': "https://www.core2plus.com",
     'category': 'Services/Certification',
-    'version': '1.0',
+    'version': '1.1',
 
     'depends': ['base', 'web', 'contacts'],
 

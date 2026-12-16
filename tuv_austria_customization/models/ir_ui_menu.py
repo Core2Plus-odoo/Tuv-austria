@@ -5,29 +5,29 @@ from odoo import api, models
 # root menu under an id we do not know about.
 APP_MENU_RENAMES = [
     {
-        'name': 'Client List-Business Insurance',
+        'name': 'Client List-Business Assurance',
         'xml_ids': ['contacts.menu_contacts'],
         'labels': ['Contacts'],
     },
     {
-        'name': 'Planning-Business Insurance',
+        'name': 'Planning-Business Assurance',
         'xml_ids': ['project.menu_main_pm'],
         'labels': ['Project'],
     },
     {
-        'name': 'Database-Business Insurance',
+        'name': 'Database-Business Assurance',
         'xml_ids': ['documents.menu_root'],
         'labels': ['Documents'],
     },
     {
         # ``accountant`` (Enterprise) replaces the Invoicing root menu with its
         # own Accounting one, so both have to be renamed.
-        'name': 'Invoicing Business Insurance',
+        'name': 'Invoicing Business Assurance',
         'xml_ids': ['account.menu_finance', 'accountant.menu_accounting'],
         'labels': ['Invoicing', 'Accounting'],
     },
     {
-        'name': 'Organogram -Business Insurance',
+        'name': 'Organogram -Business Assurance',
         'xml_ids': ['hr.menu_hr_root'],
         'labels': ['Employees'],
     },
